@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Una tesi con (e senza) l'IA</title>
+<script src="assets/tema.js"></script>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/site.css">
+<style>
+.rules{counter-reset:r;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 clamp(1rem,2.4vw,2rem);border-top:3px solid var(--ink)}
+.rules li{counter-increment:r;border-bottom:1px solid var(--rule);padding:1em 1em 1.1em 0;display:grid;grid-template-columns:2.6em 1fr;gap:.4em .6em}
+.rules li::before{content:counter(r,decimal-leading-zero);font-family:var(--mono);font-size:.75em;color:var(--soft);padding-top:.25em}
+.rules b{display:block;font-family:var(--display);font-size:1.05em;margin-bottom:.25em}
+.rules span{font-size:.88em;color:var(--ink2)}
+.versus{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
+.versus>div{padding:1em 1.1em;display:flex;flex-direction:column;gap:.45em}
+.versus>div:first-child{border-right:1px solid var(--rule)}
+.versus ul{margin:0;padding-left:1.1em;font-size:.9em;display:flex;flex-direction:column;gap:.3em}
+@media(max-width:640px){.versus{grid-template-columns:1fr}.versus>div:first-child{border-right:0;border-bottom:1px solid var(--rule)}}
+/* casi: serve una fonte */
+.casi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;margin-top:1rem}
+.casi button{all:unset;cursor:pointer;border:1px solid var(--ink);padding:.9em 1em;display:flex;flex-direction:column;gap:.5em;background:var(--card);font-size:.88em}
+.casi button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.casi .r{display:none;font-size:.92em;color:var(--ink2);border-top:1px solid var(--rule);padding-top:.5em}
+.casi .r b{font-family:var(--mono);font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-right:.4em}
+.casi button[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
+.casi button[aria-expanded="true"] .r{display:block;color:var(--bg);border-top-color:var(--mid)}
+.casi button[aria-expanded="true"] .r b{color:var(--bg)}
+.casi small{font-family:var(--mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+/* schemi disegnati */
+.gr{width:100%;display:block;overflow:visible}
+.gr text{fill:var(--ink);font-family:var(--mono);font-size:11px;text-anchor:middle;dominant-baseline:auto}
+.gr text.l{text-anchor:start;font-family:var(--body,serif);font-size:13px}
+.gr text.sm{fill:var(--soft);font-size:9.5px;letter-spacing:.04em}
+.gr text.i{fill:var(--bg)}
+.gr text.t{font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.gr .bx{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.gr .bk{fill:var(--ink);stroke:var(--ink);stroke-width:1.5}
+.gr .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.gr .ds{stroke:var(--mid);stroke-width:1.2;stroke-dasharray:4 4;fill:none}
+.gr .rl{stroke:var(--rule);stroke-width:1}
+.gr .dot{fill:var(--ink)}.gr .ring{fill:none;stroke:var(--ink);stroke-width:2}
+.gr .x{stroke:var(--ink);stroke-width:2;fill:none}
+.gr .hl{fill:var(--ink)}.gr .pz{fill:var(--card);stroke:var(--mid);stroke-width:1}
+/* fonti affidabili */
+.aff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink)}
+.aff>div{padding:1em 1.1em;display:flex;flex-direction:column;gap:.5em;border-left:1px solid var(--rule)}
+.aff>div:first-child{border-left:0;background:var(--ink);color:var(--bg)}
+.aff>div:nth-child(2){background:repeating-linear-gradient(45deg,transparent 0 6px,var(--rule) 6px 7px)}
+.aff .label{opacity:.85}
+.aff ul{margin:0;padding-left:1.1em;font-size:.86em;display:flex;flex-direction:column;gap:.35em}
+.aff p{margin:0;font-size:.8em;font-family:var(--mono);opacity:.8}
+@media(max-width:760px){.aff{grid-template-columns:1fr}.aff>div{border-left:0;border-top:1px solid var(--rule)}}
+/* file del progetto */
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1.5px solid var(--ink)}
+.files li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:.2em .8em;padding:.55em 0;border-bottom:1px solid var(--rule);font-size:.86em}
+.files li i{font-style:normal;font-family:var(--mono);font-size:.62em;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--ink);text-align:center;padding:.25em 0;align-self:start}
+.files li span{grid-column:2;color:var(--soft);font-size:.9em}
+.files li b{font-family:var(--mono);font-weight:500;font-size:.92em;word-break:break-word}
+.esempio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.2rem);align-items:start}
+@media(max-width:760px){.esempio{grid-template-columns:1fr}}
+/* triage della verifica */
+.triage{display:flex;flex-direction:column;border:1px solid var(--ink)}
+.triage>div{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--rule)}
+.triage>div:first-child{border-top:0}
+.triage>div>*{padding:.8em .9em;min-width:0;font-size:.88em}
+.triage .liv{font-family:var(--mono);font-size:.66em;letter-spacing:.08em;text-transform:uppercase;display:flex;flex-direction:column;gap:.5em}
+.triage .bar{display:flex;gap:3px}.triage .bar i{width:14px;height:14px;border:1.5px solid currentColor}.triage .bar i.on{background:currentColor}
+.triage>div.alto{background:var(--ink);color:var(--bg)}
+.triage .ex{color:inherit;opacity:.85}
+@media(max-width:700px){.triage>div{grid-template-columns:1fr}.triage>div>*{padding:.35em .9em}}
+/* bibliografia controllata */
+.bib{border:3px solid var(--ink);background:var(--card);padding:clamp(.9em,2.4vw,1.6em);display:flex;flex-direction:column;gap:0}
+.bib .rg{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:.2em .9em;padding:.8em 0;border-top:1px solid var(--rule)}
+.bib .rg:first-of-type{border-top:0}
+.bib .st{grid-row:span 2;width:1.9em;height:1.9em;display:grid;place-items:center;font-family:var(--mono);font-weight:700;border:2px solid var(--ink)}
+.bib .st.ok{background:var(--ink);color:var(--bg)}
+.bib .st.no{border-style:solid;background:repeating-linear-gradient(45deg,transparent 0 4px,var(--rule) 4px 6px)}
+.bib .voce{font-size:.95em}
+.bib .esito{font-family:var(--mono);font-size:.74em;color:var(--ink2)}
+.bib .tt{font-family:var(--mono);font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);padding-bottom:.6em}
+/* anatomia di una nota */
+.nota{border:3px solid var(--ink);padding:clamp(1em,2.6vw,1.8em);display:flex;flex-direction:column;gap:1.1em;background:var(--card)}
+.nota .frase{font-size:1.12em;line-height:1.5}
+.nota sup{font-family:var(--mono);font-size:.62em}
+.nota .rif{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.15em .1em;font-size:.95em;border-top:1px solid var(--rule);padding-top:1em}
+.nota .seg{display:inline-flex;flex-direction:column;gap:.15em;margin-right:.45em}
+.nota .seg.x{margin-right:1.2em}
+.nota .seg small{font-family:var(--mono);font-size:.55em;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);border-bottom:1.5px solid var(--ink);padding-bottom:.15em}
+.nota .seg.x small{border-bottom-color:transparent}
+.nota .dopo{font-family:var(--mono);font-size:.76em;color:var(--ink2);display:flex;flex-direction:column;gap:.3em}
+.nota .dopo span::before{content:attr(data-n)" ";color:var(--soft)}
+/* compito e modello */
+.compiti{display:flex;flex-direction:column;border:1px solid var(--ink)}
+.compiti>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.6fr);border-top:1px solid var(--rule)}
+.compiti>div:first-child{border-top:0;background:var(--ink);color:var(--bg)}
+.compiti>div>*{padding:.75em .9em;min-width:0;font-size:.86em}
+.compiti>div:first-child>*{font-family:var(--mono);font-size:.62em;letter-spacing:.12em;text-transform:uppercase}
+.compiti b{font-family:var(--display);font-weight:600}
+.compiti .tipo{font-family:var(--mono);font-size:.7em;letter-spacing:.06em;text-transform:uppercase}
+.compiti .tipo i{display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-.05em;border:1.5px solid var(--ink)}
+.compiti .tipo.r i{background:var(--ink)}.compiti .tipo.f i{background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 5px)}
+.compiti .why{color:var(--ink2)}
+@media(max-width:700px){.compiti>div{grid-template-columns:1fr}.compiti>div:first-child{display:none}.compiti>div>*{padding:.4em .9em}.compiti b{padding-top:.8em}}
+/* progetto */
+.prog{border:3px solid var(--ink);padding:clamp(1em,2.4vw,1.6em);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:clamp(.8em,2vw,1.4em);position:relative}
+.prog>.tt{grid-column:1/-1;font-family:var(--mono);font-size:.66em;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}
+.prog .box{border:1.5px solid var(--ink);padding:.8em .9em;display:flex;flex-direction:column;gap:.45em;background:var(--card)}
+.prog .box h4{margin:0;font-family:var(--display);font-size:1em}
+.prog .box small{font-family:var(--mono);font-size:.6em;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.prog .box ul{margin:0;padding-left:1.1em;font-size:.82em;display:flex;flex-direction:column;gap:.2em;color:var(--ink2)}
+.prog .box.ist{background:var(--ink);color:var(--bg)}.prog .box.ist small,.prog .box.ist ul{color:var(--bg);opacity:.85}
+.prog .chats{display:flex;flex-direction:column;gap:.4em}
+.prog .chats span{border:1px dashed var(--ink);padding:.45em .6em;font-size:.8em;font-family:var(--mono)}
+@media(max-width:760px){.prog{grid-template-columns:1fr}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}
+.tool{border:1px solid var(--ink);padding:1em 1.1em;display:flex;flex-direction:column;gap:.5em;background:var(--card)}
+.tool small{font-family:var(--mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.tool b{font-family:var(--display);font-size:1.1em}
+.tool p{margin:0;font-size:.86em;color:var(--ink2)}
+.copia{border:1.5px solid var(--ink);background:var(--card);padding:1em 1.1em;display:flex;flex-direction:column;gap:.6em}
+.copia small{font-family:var(--mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.copia pre{margin:0;font-family:var(--mono);font-size:.78em;line-height:1.55;white-space:pre-wrap}
+.copia button{align-self:flex-start}
+/* richieste deboli e buone */
+.prompts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.prompts .pp{border:1.5px solid var(--ink);padding:1em 1.1em;display:flex;flex-direction:column;gap:.6em;background:var(--card)}
+.prompts .pp.good{background:var(--ink);color:var(--bg)}
+.prompts .pp small{font-family:var(--mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.prompts .pp code{font-family:var(--mono);font-size:.82em;line-height:1.5;white-space:pre-wrap}
+.prompts .pp p{margin:0;font-size:.86em}
+@media(max-width:700px){.prompts{grid-template-columns:1fr}}
+/* catena di verifica */
+.flow{display:flex;align-items:stretch;gap:.4em;flex-wrap:wrap;margin:.4em 0 1em}
+.flow .st{flex:1;min-width:140px;border:1.5px solid var(--ink);padding:.7em .8em;font-size:.84em;display:flex;flex-direction:column;gap:.25em;cursor:pointer;background:var(--bg);text-align:left;color:var(--ink);font-family:inherit}
+.flow .st small{font-family:var(--mono);font-size:.62em;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.flow .st[aria-pressed="true"]{background:var(--ink);color:var(--bg)}.flow .st[aria-pressed="true"] small{color:var(--bg);opacity:.7}
+.flow .ar{align-self:center;font-family:var(--mono)}
+.flowtxt{border-left:3px solid var(--ink);padding:.3em 0 .3em 1em;font-size:.95em;min-height:5em}
+.flowtxt code{font-family:var(--mono);font-size:.85em;display:block;margin-top:.6em;padding:.6em .8em;border:1px solid var(--rule);background:var(--card);white-space:pre-wrap}
+.check{list-style:none;margin:0;padding:0;columns:2 18em;column-gap:2em}
+.check li{break-inside:avoid;padding:.45em 0 .45em 1.8em;border-top:1px solid var(--rule);font-size:.88em;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:.6em;width:1em;height:1em;border:1.5px solid var(--ink)}
+/* rilevatori */
+.det{width:100%;display:block;overflow:visible}
+.det text{fill:var(--ink);font-family:var(--mono);font-size:11px;dominant-baseline:auto;text-anchor:start}
+.det text.lab{font-family:var(--body,serif);font-size:13px;text-anchor:start}
+.det text.sub{fill:var(--soft);font-size:10px}
+.det text.v{text-anchor:start}
+.det rect.a{fill:var(--ink)}
+.det rect.b{fill:none;stroke:var(--ink);stroke-width:1.5}
+.det line{stroke:var(--mid);stroke-width:1}
+.leg{display:flex;gap:1.4em;font-family:var(--mono);font-size:.66em;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.leg i{display:inline-block;width:1em;height:.8em;margin-right:.4em;vertical-align:-.05em;border:1.5px solid var(--ink)}
+.leg i.a{background:var(--ink)}
+/* dichiarazione */
+.dich{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.dich fieldset{border:1px solid var(--ink);margin:0 0 1em;padding:.8em 1em 1em;display:flex;flex-direction:column;gap:.35em}
+.dich legend{font-family:var(--mono);font-size:.64em;letter-spacing:.12em;text-transform:uppercase;padding:0 .4em}
+.dich label{font-size:.86em;display:flex;gap:.5em;align-items:flex-start;cursor:pointer}
+.dich input{accent-color:var(--ink);margin-top:.25em}
+.dich .out{border:3px solid var(--ink);padding:1.1em 1.2em;background:var(--card);display:flex;flex-direction:column;gap:.8em;position:sticky;top:4.5rem}
+.dich .out p{margin:0;font-size:.92em}
+@media(max-width:760px){.dich{grid-template-columns:1fr}.dich .out{position:static}}
+.figrow>div{display:flex;flex-direction:column;gap:1em}
+.figrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(.8rem,2vw,1.5rem);align-items:start;margin:1.2rem 0}
+@media(max-width:700px){.figrow{grid-template-columns:1fr}}
+.eco img{max-width:340px}
+
+.qa{margin:2.4rem 0 .6rem;border:3px solid var(--ink)}
+.qa>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.2rem;background:var(--ink);color:var(--bg)}
+.qa>summary:hover{opacity:.92}
+.qa>summary::-webkit-details-marker,.qa-i>summary::-webkit-details-marker{display:none}
+.qa-t{display:flex;align-items:center;gap:1rem}
+.qa-k{font-family:var(--display);font-weight:800;font-size:1.9em;line-height:1;width:1.4em;height:1.4em;display:grid;place-items:center;border:2px solid var(--bg);border-radius:50%}
+.qa-t b{display:block;font-family:var(--display);font-weight:700;font-size:1.25em;letter-spacing:-.01em}
+.qa-t small{display:block;font-family:var(--mono);font-size:.68em;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:.2em}
+.qa-hint{font-family:var(--mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--bg);border-radius:999px;padding:.35em .9em;white-space:nowrap}
+.qa-hint i{font-style:normal}.qa-hint .c,.qa[open] .qa-hint .o{display:none}.qa[open] .qa-hint .c{display:inline}
+.qa-b{padding:0 1.2rem .4rem}
+.qa-g{max-width:none;font-family:var(--mono);font-size:.66em;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:1.4rem 0 .2rem;padding-bottom:.4rem;border-bottom:1.5px solid var(--ink)}
+.qa-i{border-bottom:1px solid var(--rule)}
+.qa-i:last-of-type{border-bottom:0}
+.qa-i>summary{list-style:none;cursor:pointer;padding:.75rem 2rem .75rem 0;font-family:var(--display);font-weight:600;font-size:1.05em;position:relative}
+.qa-i>summary::after{content:"+";position:absolute;right:.2rem;top:.7rem;font-family:var(--mono);color:var(--soft)}
+.qa-i[open]>summary::after{content:"−"}
+.qa-i p{margin:0 0 1rem;max-width:62ch;color:var(--ink2)}
+.qa-go{font-family:var(--mono);font-size:.8em;white-space:nowrap}
+@media (max-width:600px){.qa-k{display:none}.qa>summary{padding:.9rem}}
+@media (prefers-reduced-motion:no-preference){.qa-i[open] p{animation:qaf .25s ease}}
+@keyframes qaf{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style></head>
+<body>
+<nav aria-label="Sezioni">
+  <a class="home" href="https://francescodisa.netlify.app/" target="_blank" rel="noopener">Francesco D'Isa ↗</a>
+  <div class="links">
+    <a href="#perche"><span lang="it">1 · Usarla e dirlo</span><span lang="en">1 · Using it, saying so</span></a>
+    <a href="#saggio"><span lang="it">2 · Il saggio accademico</span><span lang="en">2 · The academic essay</span></a>
+    <a href="#strumenti"><span lang="it">3 · Lo strumento</span><span lang="en">3 · The tool</span></a>
+    <a href="#progetto"><span lang="it">4 · Il progetto</span><span lang="en">4 · The project</span></a>
+    <a href="#leggere"><span lang="it">5 · Leggere</span><span lang="en">5 · Reading</span></a>
+    <a href="#scrivere"><span lang="it">6 · Scrivere</span><span lang="en">6 · Writing</span></a>
+    <a href="#verificare"><span lang="it">7 · Verificare</span><span lang="en">7 · Checking</span></a>
+    <a href="#regole"><span lang="it">8 · Regole e rilevatori</span><span lang="en">8 · Rules and detectors</span></a>
+    <a href="#discussione"><span lang="it">9 · La discussione</span><span lang="en">9 · The defence</span></a>
+  </div>
+  <div class="lang" role="group" aria-label="Lingua"></div>
+</nav>
+<main>
+
+<section id="perche"><div class="in">
+  <div class="two">
+    <div>
+      <span class="label">Francesco D'Isa · <a href="https://francescodisa.netlify.app/" target="_blank" rel="noopener"><span lang="it">sito</span><span lang="en">website</span></a> · <a href="https://www.instagram.com/disa_fran/" target="_blank" rel="noopener">Instagram</a></span>
+      <h1 lang="it">Una tesi con (e senza) l'IA</h1><h1 lang="en">A thesis with (and without) AI</h1>
+      <p class="lead" lang="it">Il tuo relatore, in una riunione di dipartimento, ha biasimato l'uso degli LLM nelle tesi; due ore dopo, davanti al monitor, ha chiesto a ChatGPT di sintetizzargli un paper di settanta pagine, gli ha fatto correggere l'inglese di una proposta di ricerca e lo ha usato per migliorare una peer review.</p><p class="lead" lang="en">In a department meeting, your supervisor condemned the use of LLMs in theses; two hours later, at the computer, they asked ChatGPT to summarise a seventy-page paper, had it correct the English of a research proposal and used it to improve a peer review.</p>
+    </div>
+    <div>
+      <p lang="it">Non è colpa sua. Attorno a questi strumenti c'è un clima di sospetto per cui chi li usa preferisce tacerlo, e la reticenza ha le sue ragioni; la verifica è di fatto impossibile, perché i rilevatori automatici sono inaffidabili, e chi ammette l'uso si scontra con divieti e critiche. Le IA, d'altra parte, le usa quasi chiunque faccia ricerca, e la domanda utile riguarda il modo.</p><p lang="en">It isn't their fault. These tools are surrounded by a climate of suspicion in which those who use them prefer to keep quiet, and the reticence has its reasons; checking is practically impossible, because automatic detectors are unreliable, and anyone who admits to using them runs into bans and criticism. Yet almost everyone who does research uses AI, so the useful question concerns how.</p>
+      <p lang="it">Questa pagina è un manuale pratico, ordinato per fasi di lavoro e preceduto da un ripasso di come si scrive un saggio accademico; lo si può leggere tutto oppure riaprire nel punto che serve. Molti consigli invecchieranno in fretta, perché gli strumenti cambiano ogni pochi mesi; l'approccio, credo, durerà di più.</p><p lang="en">This page is a practical manual, ordered by stages of work and preceded by a refresher on how an academic essay is written; you can read it all or come back to the point you need. Many of the tips will age quickly, because the tools change every few months; the approach, I think, will last longer.</p>
+    </div>
+  </div>
+
+
+  <details class="qa">
+    <summary><span class="qa-t"><span class="qa-k">?</span><span><b lang="it">Domande e risposte, in breve</b><b lang="en">Questions and answers, in short</b><small lang="it">14 risposte rapide, prima di leggere tutto</small><small lang="en">14 quick answers, before reading it all</small></span></span><span class="qa-hint" lang="it"><i class="o">apri +</i><i class="c">chiudi −</i></span><span class="qa-hint" lang="en"><i class="o">open +</i><i class="c">close −</i></span></summary>
+    <div class="qa-b">
+    <p class="qa-g"><span lang="it">La tesi e l'IA</span><span lang="en">The thesis and AI</span></p>
+    <details class="qa-i"><summary><span lang="it">Posso usare l'IA per la tesi?</span><span lang="en">Can I use AI for my thesis?</span></summary>
+      <p lang="it">Quasi sempre sì, purché prima tu legga le regole del tuo ateneo e chieda al relatore come la pensa; ormai la usano quasi tutti quelli che fanno ricerca, e la domanda utile riguarda il modo. Io non ho seguito nessuna linea guida ufficiale, in materia sono un anarchico; qui trovi quello che mi sembra più sensato e il modo in cui lavoro io. <a class="qa-go" href="#regole">→ 8</a></p><p lang="en">Almost always, provided you first read your university's rules and ask your supervisor what they think; nearly everyone who does research uses it by now, and the useful question concerns how. I have followed no official guideline, being something of an anarchist in these matters; what you find here is what seems most sensible to me and the way I work myself. <a class="qa-go" href="#regole">→ 8</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Quale strumento uso?</span><span lang="en">Which tool should I use?</span></summary>
+      <p lang="it">Uno dei grandi assistenti (Claude, ChatGPT, Gemini), meglio se nella versione a pagamento. Lo dico con una certa riluttanza, perché aggiunge una disuguaglianza a quelle che già ci sono, ma le versioni a pagamento sono molto più capaci: hanno contesti più ampi, modelli più recenti, allucinano meno e concedono più richieste al giorno. Quelle gratuite con un account bastano per le cose semplici, mentre quelle che si usano senza nemmeno registrarsi sono pessime e per una tesi le lascerei perdere. Se puoi permetterti una ventina di euro al mese, spenderli per uno o due mesi di lavoro intenso mi pare un ottimo investimento. <a class="qa-go" href="#strumenti">→ 3</a></p><p lang="en">One of the major assistants (Claude, ChatGPT, Gemini), preferably in the paid version. I say so with some reluctance, because it adds one more inequality to those already there, but paid versions are far more capable: they have larger contexts and newer models, hallucinate less and allow more requests a day. Free ones with an account are enough for simple things, while those you can use without even signing up are dreadful and I would leave them alone for a thesis. If you can afford twenty-odd euros a month, spending them for one or two months of intensive work seems to me an excellent investment. <a class="qa-go" href="#strumenti">→ 3</a></p></details>
+    <details class="qa-i"><summary><span lang="it">E se non posso pagare?</span><span lang="en">And if I can't pay?</span></summary>
+      <p lang="it">Gemini Notebook, nella versione gratuita, è oggi lo strumento più generoso per lavorare sulle fonti. Dillo anche al relatore, se non è ostile alle IA, e all'ateneo, che dovrebbe garantire un accesso paritario a strumenti ormai entrati nel lavoro accademico; forse nessuno ti ascolterà, ma qualcuno dovrà pur sollevare il problema. <a class="qa-go" href="#leggere">→ 5</a></p><p lang="en">Gemini Notebook, in its free version, is currently the most generous tool for working on sources. Tell your supervisor too, if they aren't hostile to AI, and your university, which ought to guarantee equal access to tools that have become part of academic work; perhaps nobody will listen, but someone has to raise the problem. <a class="qa-go" href="#leggere">→ 5</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Per quali faccende posso usarla senza pensarci troppo?</span><span lang="en">Which chores can I hand over without much thought?</span></summary>
+      <p lang="it">Per quelle noiose: riformattare una bibliografia già completa, compilare il modulo di consegna, farsi spiegare le indicazioni burocratiche, cercare i refusi rimasti. Leggere e capire le fonti, scegliere la tesi, costruire l'argomentazione e scrivere le parti in cui argomenti restano lavoro tuo, anche quando la macchina ti aiuta. <a class="qa-go" href="#perche">→ 1</a></p><p lang="en">For the tedious ones: reformatting a bibliography that is already complete, filling in the submission form, having bureaucratic instructions explained, hunting for leftover typos. Reading and understanding the sources, choosing the thesis, building the argument and writing the parts where you argue remain your work, even when the machine helps. <a class="qa-go" href="#perche">→ 1</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Chi risponde degli errori?</span><span lang="en">Who answers for the mistakes?</span></summary>
+      <p lang="it">Tu, riga per riga; una citazione inventata o un libro allucinato finiti in nota sono errori tuoi, esattamente come il paragrafo banale incollato senza rileggerlo. <a class="qa-go" href="#verificare">→ 7</a></p><p lang="en">You do, line by line; an invented quotation or a hallucinated book that ends up in a footnote is your mistake, exactly like the banal paragraph pasted in without rereading. <a class="qa-go" href="#verificare">→ 7</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Può scrivere al posto mio?</span><span lang="en">Can it write for me?</span></summary>
+      <p lang="it">Le parti in cui argomenti scrivile tu. Per quelle compilative, come il contesto storico o lo stato degli studi, può prepararti una bozza che poi rivedi per intero; e se la usi per imparare, chiedile perché una tua frase non funziona, invece di farla riscrivere. <a class="qa-go" href="#scrivere">→ 6</a></p><p lang="en">Write the parts where you argue yourself. For the compilatory ones, such as historical context or the state of research, it can prepare a draft that you then revise in full; and if you are using it to learn, ask it why a sentence of yours fails, instead of having it rewritten. <a class="qa-go" href="#scrivere">→ 6</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Devo dichiararlo?</span><span lang="en">Do I have to declare it?</span></summary>
+      <p lang="it">Io te lo consiglio, e con precisione, cioè dicendo che cosa hai fatto con quale strumento. Una dichiarazione vaga non serve a nessuno; più avanti c'è un modulo che la compone. <a class="qa-go" href="#regole">→ 8</a></p><p lang="en">I would advise it, and precisely, meaning saying what you did with which tool. A vague declaration helps nobody; further down there is a form that composes it. <a class="qa-go" href="#regole">→ 8</a></p></details>
+    <details class="qa-i"><summary><span lang="it">E i rilevatori?</span><span lang="en">What about detectors?</span></summary>
+      <p lang="it">Sbagliano nel modo peggiore, perché segnalano i testi ritoccati onestamente e lasciano passare quelli camuffati; per questo non sono una buona ragione per tacere. <a class="qa-go" href="#regole">→ 8</a></p><p lang="en">They fail in the worst way, flagging honestly retouched texts and letting disguised ones through; for that reason they are no good reason to stay silent. <a class="qa-go" href="#regole">→ 8</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Che cosa non devo caricare?</span><span lang="en">What shouldn't I upload?</span></summary>
+      <p lang="it">Dati personali, interviste e documenti riservati, a meno che tu non li abbia prima anonimizzati; all'inizio della tesi spegni anche l'uso delle tue conversazioni per addestrare i modelli. <a class="qa-go" href="#regole">→ 8</a></p><p lang="en">Personal data, interviews and confidential documents, unless you have anonymised them first; at the start of the thesis also switch off the use of your conversations for training models. <a class="qa-go" href="#regole">→ 8</a></p></details>
+    <p class="qa-g"><span lang="it">Come si usa un modello linguistico</span><span lang="en">How to use a language model</span></p>
+    <details class="qa-i"><summary><span lang="it">Che cos'è la finestra di contesto?</span><span lang="en">What is the context window?</span></summary>
+      <p lang="it">È tutto ciò che il modello ha davanti mentre risponde, cioè le istruzioni, i file caricati e l'intera conversazione fino a quel punto. Ha un limite, misurato in token (grosso modo pezzi di parola), e ciò che sta fuori da quel limite per il modello non esiste; le altre chat non le ricorda, salvo quanto hai messo nel progetto o il servizio conserva come memoria. <a class="qa-go" href="#progetto">→ 4</a></p><p lang="en">It is everything the model has in front of it while answering, meaning the instructions, the uploaded files and the whole conversation up to that point. It has a limit, measured in tokens (roughly pieces of words), and whatever lies beyond that limit does not exist for the model; it doesn't remember other chats, except what you have put in the project or the service keeps as memory. <a class="qa-go" href="#progetto">→ 4</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Perché non conviene fare chat troppo lunghe?</span><span lang="en">Why avoid very long chats?</span></summary>
+      <p lang="it">Perché si decompongono. Avvicinandosi al limite, i messaggi più vecchi vengono riassunti o tagliati, e già prima il modello segue peggio ciò che sta nel mezzo; comincia a confondere le fonti e a scordare le istruzioni date all'inizio. Funziona molto meglio una chat per capitolo o per compito, ripartendo sempre dal progetto. <a class="qa-go" href="#progetto">→ 4</a></p><p lang="en">Because they decay. As the conversation nears the limit, older messages get summarised or cut, and even before that the model follows what lies in the middle less well; it starts mixing up sources and forgetting instructions given at the start. One chat per chapter or per task works much better, always starting again from the project. <a class="qa-go" href="#progetto">→ 4</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Perché i controlli vanno fatti in una chat nuova?</span><span lang="en">Why do checks belong in a new chat?</span></summary>
+      <p lang="it">Perché un modello che ha appena scritto o approvato un testo tende a difenderlo e si porta dietro gli stessi errori. In una chat pulita, magari con un altro modello o in modalità di ragionamento, il testo arriva senza la storia che l'ha prodotto, e gli errori emergono più facilmente. Vale anche per i dubbi; rifai la domanda altrove e guarda dove le risposte divergono. <a class="qa-go" href="#verificare">→ 7</a></p><p lang="en">Because a model that has just written or approved a text tends to defend it and carries the same mistakes along. In a clean chat, perhaps with another model or in reasoning mode, the text arrives without the history that produced it, and errors surface more easily. The same goes for doubts; ask the question again elsewhere and see where the answers diverge. <a class="qa-go" href="#verificare">→ 7</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Come chiedo le cose?</span><span lang="en">How should I ask?</span></summary>
+      <p lang="it">Un compito per richiesta, con il materiale su cui lavorare in allegato e il formato che vuoi in uscita. «Controlla queste dieci voci di bibliografia e dimmi quali non trovi» funziona meglio di «sistemami la bibliografia»; conviene inoltre chiedergli di dichiarare dove è incerto, invece di lasciargli riempire i vuoti. <a class="qa-go" href="#progetto">→ 4</a></p><p lang="en">One task per request, with the material to work on attached and the output format you want. «Check these ten bibliography entries and tell me which you can't find» works better than «fix my bibliography»; it also pays to ask it to say where it is uncertain, instead of letting it fill the gaps. <a class="qa-go" href="#progetto">→ 4</a></p></details>
+    <details class="qa-i"><summary><span lang="it">Perché mi dà sempre ragione?</span><span lang="en">Why does it always agree with me?</span></summary>
+      <p lang="it">Perché l'addestramento premia le risposte gradite, e a quasi tutti piace sentirsi dire che l'idea era ottima. Si attenua chiedendo, nelle istruzioni del progetto, un revisore che non lodi per abitudine, e formulando domande che non suggeriscano la risposta. <a class="qa-go" href="#progetto">→ 4</a></p><p lang="en">Because training rewards pleasing answers, and almost everyone likes hearing that their idea was excellent. You can soften it by asking, in the project instructions, for a reviewer who doesn't praise out of habit, and by phrasing questions that don't suggest the answer. <a class="qa-go" href="#progetto">→ 4</a></p></details>
+    </div>
+  </details>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">La mia posizione</span><span lang="en">My position</span></span><h3 lang="it">Rivendicare l'uso, quando è corretto</h3><h3 lang="en">Claiming the use, when it is sound</h3></div>
+    <div class="two">
+      <p lang="it">Se uno strumento ti fa leggere meglio, ti spiega un metodo statistico che non conoscevi, ti trova un errore in bibliografia e ti costringe a rispondere a obiezioni più dure di quelle che ti avrebbe fatto un compagno di corso, rinunciarvi per paura del sospetto mi pare una scelta irresponsabile, come rifiutare il catalogo della biblioteca perché un tempo si cercava negli schedari. Quando l'uso potenzia la ricerca e ti aiuta a imparare, conviene dichiararlo con precisione e senza scuse.</p><p lang="en">If a tool helps you read better, explains a statistical method you didn't know, finds a mistake in your bibliography and forces you to answer objections tougher than any a classmate would raise, giving it up for fear of suspicion strikes me as an irresponsible choice, like refusing the library catalogue because people once searched the card drawers. When the use strengthens the research and helps you learn, it is worth declaring it precisely and without apology.</p>
+      <p lang="it">Gli imbroglioni, del resto, non li ha inventati l'IA. Nel 1977 <button class="p" data-p="eco">Umberto Eco</button>, in <em>Come si fa una tesi di laurea</em>, consigliava con finto candore a chi aveva poco tempo di pagare qualcuno perché la scrivesse al suo posto, oppure di copiarne una già discussa in un altro ateneo. La tesi si poteva comprare anche prima; quello che è cambiato è il prezzo.</p><p lang="en">Cheating was not invented by AI, after all. In 1977 <button class="p" data-p="eco">Umberto Eco</button>, in <em>How to Write a Thesis</em> (first published in Italian), advised students short of time, with feigned candour, to pay someone to write it for them or to copy one already defended at another university. Theses could be bought before, too; what has changed is the price.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Due principi</span><span lang="en">Two principles</span></span><h3 lang="it">Prima di cominciare</h3><h3 lang="en">Before you start</h3></div>
+    <ol class="rules" lang="it">
+      <li><div><b>La responsabilità è tua</b><span>Quello che firmi usando un'IA è tuo, lettera per lettera. Se ha inventato una citazione e tu l'hai messa in nota senza controllarla, o ha allucinato un libro che hai messo in bibliografia, l'errore è tuo, e lo stesso vale per il paragrafo banale o sbagliato che hai incollato senza rileggerlo. Una tesi serve a imparare a sviluppare e argomentare un pensiero proprio, e chi prende dalla macchina testo senza lavorarci sopra non lo impara.</span></div></li>
+      <li><div><b>Anche l'idea deve essere tua</b><span>Le IA generative sono per ora meno inventive di un essere umano creativo; anche se non lo fossero, sul piano didattico conviene non affidarsi del tutto alla macchina. Se poi la tesi non ti diverte almeno un poco, il suo argomento non fa per te; cambialo finché sei in tempo.</span></div></li>
+    </ol><ol class="rules" lang="en"><li><div><b>The responsibility is yours</b><span>What you sign after using an AI is yours, letter by letter. If it invented a quotation and you put it in a footnote without checking, or hallucinated a book that you put in the bibliography, the mistake is yours, and the same goes for the banal or wrong paragraph you pasted in without rereading it. A thesis is meant to teach you to develop and argue a thought of your own, and whoever takes text from the machine without working on it does not learn that.</span></div></li>
+      <li><div><b>The idea must be yours too</b><span>Generative AIs are, for now, less inventive than a creative human being; even if they weren't, for the sake of learning it is better not to rely entirely on the machine. And if your thesis doesn't amuse you at least a little, the topic isn't right for you; change it while there's time.</span></div></li></ol>
+  </div>
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Una mappa</span><span lang="en">A map</span></span><h3 lang="it">Che cosa affidarle, e quando</h3><h3 lang="en">What to entrust to it, and when</h3></div>
+    <figure><svg class="gr" viewBox="0 0 700 290" role="img" aria-label="Per ciascuna fase della tesi, quanto conviene affidare all'IA il ruolo di tutor, di controllore o di esecutore" data-aria-en="For each stage of the thesis, how far it makes sense to give AI the role of tutor, checker or executor"><text class="t" x="226" y="26" lang="it">Idea</text><text class="t" x="226" y="26" lang="en">Idea</text><text class="t" x="298" y="26" lang="it">Fonti</text><text class="t" x="298" y="26" lang="en">Sources</text><text class="t" x="370" y="26" lang="it">Lettura</text><text class="t" x="370" y="26" lang="en">Reading</text><text class="t" x="442" y="26" lang="it">Argomento</text><text class="t" x="442" y="26" lang="en">Argument</text><text class="t" x="514" y="26" lang="it">Scrittura</text><text class="t" x="514" y="26" lang="en">Writing</text><text class="t" x="586" y="26" lang="it">Verifica</text><text class="t" x="586" y="26" lang="en">Check</text><text class="t" x="658" y="26" lang="it">Consegna</text><text class="t" x="658" y="26" lang="en">Submission</text><line class="ln" x1="0" y1="40" x2="700" y2="40"/><text class="l" x="0" y="88" style="font-weight:600" lang="it">Tutor</text><text class="l" x="0" y="88" style="font-weight:600" lang="en">Tutor</text><text class="sm" x="0" y="103" style="text-anchor:start" lang="it">ti interroga, ti spiega</text><text class="sm" x="0" y="103" style="text-anchor:start" lang="en">quizzes you, explains</text><circle class="dot" cx="226" cy="90" r="12"/><circle class="dot" cx="298" cy="90" r="12"/><circle class="dot" cx="370" cy="90" r="12"/><circle class="dot" cx="442" cy="90" r="12"/><circle class="ring" cx="514" cy="90" r="11"/><circle class="ring" cx="586" cy="90" r="11"/><circle class="ring" cx="658" cy="90" r="11"/><line class="rl" x1="0" y1="122" x2="700" y2="122"/><text class="l" x="0" y="152" style="font-weight:600" lang="it">Controllore</text><text class="l" x="0" y="152" style="font-weight:600" lang="en">Checker</text><text class="sm" x="0" y="167" style="text-anchor:start" lang="it">cerca errori e buchi</text><text class="sm" x="0" y="167" style="text-anchor:start" lang="en">looks for errors and gaps</text><circle class="ring" cx="226" cy="154" r="11"/><circle class="ring" cx="298" cy="154" r="11"/><circle class="ring" cx="370" cy="154" r="11"/><circle class="dot" cx="442" cy="154" r="12"/><circle class="dot" cx="514" cy="154" r="12"/><circle class="dot" cx="586" cy="154" r="12"/><circle class="dot" cx="658" cy="154" r="12"/><line class="rl" x1="0" y1="186" x2="700" y2="186"/><text class="l" x="0" y="216" style="font-weight:600" lang="it">Esecutore</text><text class="l" x="0" y="216" style="font-weight:600" lang="en">Executor</text><text class="sm" x="0" y="231" style="text-anchor:start" lang="it">produce al tuo posto</text><text class="sm" x="0" y="231" style="text-anchor:start" lang="en">produces in your place</text><circle class="ring" cx="226" cy="218" r="11"/><circle class="ring" cx="298" cy="218" r="11"/><circle class="ring" cx="370" cy="218" r="11"/><circle class="ring" cx="442" cy="218" r="11"/><circle class="ring" cx="514" cy="218" r="11"/><circle class="ring" cx="586" cy="218" r="11"/><circle class="dot" cx="658" cy="218" r="12"/><line class="rl" x1="0" y1="250" x2="700" y2="250"/><circle class="dot" cx="20" cy="268" r="7"/><text class="sm" x="32" y="272" style="text-anchor:start" lang="it">consigliato</text><text class="sm" x="32" y="272" style="text-anchor:start" lang="en">recommended</text><circle class="ring" cx="150" cy="268" r="6.5"/><text class="sm" x="162" y="272" style="text-anchor:start" lang="it">con cautela, e controllando il risultato</text><text class="sm" x="162" y="272" style="text-anchor:start" lang="en">with caution, checking the result</text></svg><figcaption><span lang="it">Schema disegnato; riassume le indicazioni di questa pagina ed esprime un mio giudizio, da adattare al proprio caso e al proprio relatore.</span><span lang="en">Illustrative diagram; it sums up the advice on this page and expresses my own judgement, to be adapted to your case and your supervisor.</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="saggio"><div class="in">
+  <div class="head"><span class="label"><span lang="it">Le basi, prima di ogni strumento</span><span lang="en">The basics, before any tool</span></span><h2 lang="it">Come funziona un saggio accademico</h2><h2 lang="en">How an academic essay works</h2></div>
+  <div class="two">
+    <div>
+      <p class="lead" lang="it">Una tesi è un testo che sostiene qualcosa. Parte da una domanda precisa, arriva a una risposta, e il lavoro consiste nel percorso che porta dall'una all'altra.</p><p class="lead" lang="en">A thesis is a text that argues for something. It starts from a precise question, arrives at an answer, and the work consists in the path that leads from one to the other.</p>
+      <p lang="it">Anche una tesi compilativa, che ricostruisce che cosa altri hanno detto su un tema, ha bisogno di un filo; un riassunto ordinato di libri non basta, serve un punto di vista che decida che cosa mettere, in quale ordine e perché. <button class="p" data-p="eco">Eco</button> consigliava di restringere il campo il più possibile, perché un argomento circoscritto si domina e uno vastissimo ti travolge; una tesi su un solo saggio di un autore viene quasi sempre meglio di una tesi sull'autore intero.</p><p lang="en">Even a thesis that mainly reconstructs what others have said on a subject needs a thread; a tidy summary of books is not enough, you need a point of view that decides what goes in, in what order and why. <button class="p" data-p="eco">Eco</button> advised narrowing the field as far as possible, because a circumscribed topic can be mastered while a vast one overwhelms you; a thesis on a single essay by an author almost always comes out better than a thesis on the author's whole work.</p>
+    </div>
+    <div>
+      <p lang="it">Prima di scrivere, prova a formulare la tua domanda in una frase e la tua risposta provvisoria in un'altra. Se non ci riesci, vuol dire che non hai ancora deciso che cosa vuoi sostenere, e nessuno strumento potrà deciderlo al posto tuo. La risposta può cambiare strada facendo, ed è normale; la domanda va riscritta ogni volta che cambia.</p><p lang="en">Before writing, try to put your question in one sentence and your provisional answer in another. If you can't, it means you haven't yet decided what you want to argue, and no tool can decide it for you. The answer may change along the way, and that's normal; the question has to be rewritten every time it changes.</p>
+      <p lang="it">Tutto ciò che segue vale allo stesso modo con o senza IA, ed è anzi la condizione per usarla bene, perché per controllare una nota bisogna sapere com'è fatta, e per accorgersi che una fonte è inventata bisogna sapere che cosa sia una fonte.</p><p lang="en">Everything that follows holds in the same way with or without AI, and is in fact the condition for using it well, because to check a footnote you need to know what one looks like, and to notice that a source is invented you need to know what a source is.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">La forma</span><span lang="en">The form</span></span><h3 lang="it">Le parti di una tesi</h3><h3 lang="en">The parts of a thesis</h3></div>
+    <ol class="sequenza" lang="it">
+      <li><span class="n">01</span><b>Introduzione</b><p>La domanda, perché è interessante, che cosa se ne è già detto, il metodo, il piano dei capitoli. Si scrive per ultima, quando sai davvero che cosa hai fatto.</p></li>
+      <li><span class="n">02</span><b>Capitoli</b><p>Ciascuno è un passo dell'argomentazione, con un compito preciso; alla fine di ogni capitolo il lettore deve sapere che cosa ha guadagnato e perché si passa al successivo.</p></li>
+      <li><span class="n">03</span><b>Conclusioni</b><p>Che cosa hai mostrato, con quali limiti, che cosa resta aperto. Nessun argomento nuovo; si raccoglie quello che c'è.</p></li>
+      <li><span class="n">04</span><b>Bibliografia</b><p>Le opere citate, in ordine alfabetico, tutte nello stesso formato. Le norme del corso dicono se includere anche quelle soltanto consultate.</p></li>
+    </ol><ol class="sequenza" lang="en"><li><span class="n">01</span><b>Introduction</b><p>The question, why it matters, what has already been said about it, the method, the plan of the chapters. It is written last, when you really know what you have done.</p></li>
+      <li><span class="n">02</span><b>Chapters</b><p>Each is a step in the argument, with a precise task; at the end of every chapter the reader should know what has been gained and why we move on to the next.</p></li>
+      <li><span class="n">03</span><b>Conclusions</b><p>What you have shown, with what limits, what remains open. No new arguments; you gather what is there.</p></li>
+      <li><span class="n">04</span><b>Bibliography</b><p>The works cited, in alphabetical order, all in the same format. The rules of your course say whether to include works you only consulted.</p></li></ol>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">La forma, in un disegno</span><span lang="en">The form, in a drawing</span></span><h3 lang="it">Dalla domanda alla risposta</h3><h3 lang="en">From question to answer</h3></div>
+    <figure><svg class="gr" viewBox="0 0 700 300" role="img" aria-label="Anatomia di una tesi: domanda, tre passi dell'argomentazione, risposta, con introduzione in alto e fonti in basso" data-aria-en="Anatomy of a thesis: question, three steps of the argument, answer, with the introduction above and the sources below"><rect class="bx" x="20" y="12" width="660" height="40"/><text class="" x="350.0" y="30" lang="it">Introduzione, scritta per ultima</text><text class="" x="350.0" y="30" lang="en">Introduction, written last</text><text class="sm" x="350.0" y="46" lang="it">domanda · stato dell'arte · metodo · piano dei capitoli</text><text class="sm" x="350.0" y="46" lang="en">question · state of the art · method · chapter plan</text><rect class="bk" x="20" y="100" width="92" height="90"/><text class="i" x="66.0" y="141.0" lang="it">Domanda</text><text class="i" x="66.0" y="141.0" lang="en">Question</text><rect class="bx" x="140" y="100" width="116" height="90"/><text class="" x="198.0" y="134.0" lang="it">Passo 1</text><text class="" x="198.0" y="134.0" lang="en">Step 1</text><text class="sm" x="198.0" y="149.0" lang="it">un compito preciso</text><text class="sm" x="198.0" y="149.0" lang="en">a precise task</text><rect class="bx" x="276" y="100" width="116" height="90"/><text class="" x="334.0" y="134.0" lang="it">Passo 2</text><text class="" x="334.0" y="134.0" lang="en">Step 2</text><text class="sm" x="334.0" y="149.0" lang="it">un compito preciso</text><text class="sm" x="334.0" y="149.0" lang="en">a precise task</text><rect class="bx" x="412" y="100" width="116" height="90"/><text class="" x="470.0" y="134.0" lang="it">Passo 3</text><text class="" x="470.0" y="134.0" lang="en">Step 3</text><text class="sm" x="470.0" y="149.0" lang="it">un compito preciso</text><text class="sm" x="470.0" y="149.0" lang="en">a precise task</text><rect class="bk" x="548" y="100" width="132" height="90"/><text class="i" x="614.0" y="134.0" lang="it">Conclusioni</text><text class="i" x="614.0" y="134.0" lang="en">Conclusions</text><text class="i" x="614.0" y="149.0" lang="it">la risposta</text><text class="i" x="614.0" y="149.0" lang="en">the answer</text><path class="ln" d="M112 145H140M256 145H276M392 145H412M528 145H548"/><path class="ln" d="M134 139l6 6-6 6M270 139l6 6-6 6M406 139l6 6-6 6M542 139l6 6-6 6"/><path class="ds" d="M198 52V100"/><path class="ds" d="M334 52V100"/><path class="ds" d="M470 52V100"/><rect class="bx" x="20" y="238" width="660" height="40"/><text class="" x="350.0" y="256" lang="it">Fonti, note, bibliografia</text><text class="" x="350.0" y="256" lang="en">Sources, footnotes, bibliography</text><text class="sm" x="350.0" y="271" lang="it">ogni passo si appoggia a testi che il lettore può ritrovare</text><text class="sm" x="350.0" y="271" lang="en">each step rests on texts the reader can find</text><path class="ln" d="M198 190V238"/><circle class="dot" cx="198" cy="214" r="4.5"/><path class="ln" d="M334 190V238"/><circle class="dot" cx="334" cy="214" r="4.5"/><path class="ln" d="M470 190V238"/><circle class="dot" cx="470" cy="214" r="4.5"/><text class="sm" x="480" y="216" style="text-anchor:start"></text></svg><figcaption><span lang="it">Schema disegnato. Il numero dei passi varia da tesi a tesi; resta fissa la direzione, dalla domanda alla risposta, con le fonti sotto a reggere ogni passo e l'introduzione sopra a dichiararne il piano.</span><span lang="en">Illustrative diagram. The number of steps varies from thesis to thesis; what stays fixed is the direction, from question to answer, with the sources underneath supporting every step and the introduction above declaring the plan.</span></figcaption></figure>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Perché si cita</span><span lang="en">Why we cite</span></span><h3 lang="it">A che cosa servono le fonti</h3><h3 lang="en">What sources are for</h3></div>
+    <ol class="rules" lang="it">
+      <li><div><b>Riconoscere un debito</b><span>Ciò che hai preso da altri e non citi lo stai presentando come tuo. È la definizione di plagio, e vale anche quando le parole sono tue e l'idea no.</span></div></li>
+      <li><div><b>Permettere la verifica</b><span>Il lettore deve poter risalire al punto esatto da cui viene un'affermazione, controllarla e magari scoprire che l'hai letta male. La nota è un invito a farlo.</span></div></li>
+      <li><div><b>Collocarti nel dibattito</b><span>Le fonti mostrano con chi parli, da chi prendi le distanze e dove sta la tua posizione rispetto alle altre. Una tesi senza interlocutori sembra scritta nel vuoto.</span></div></li>
+      <li><div><b>Sostenere quello che dici</b><span>Un dato senza fonte è un'opinione. Più un'affermazione è sorprendente o discussa, più ha bisogno di un appoggio solido.</span></div></li>
+    </ol><ol class="rules" lang="en"><li><div><b>Acknowledging a debt</b><span>Whatever you took from others and don't cite, you are presenting as your own. That is the definition of plagiarism, and it holds even when the words are yours and the idea isn't.</span></div></li>
+      <li><div><b>Allowing verification</b><span>Readers must be able to trace a statement back to the exact point it comes from, check it and perhaps discover that you misread it. A footnote is an invitation to do so.</span></div></li>
+      <li><div><b>Placing yourself in the debate</b><span>Sources show whom you are talking to, whom you distance yourself from and where your position stands among the others. A thesis without interlocutors seems written in a vacuum.</span></div></li>
+      <li><div><b>Supporting what you say</b><span>A fact without a source is an opinion. The more surprising or disputed a claim, the more it needs solid support.</span></div></li></ol>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Quando</span><span lang="en">When</span></span><h3 lang="it">Serve una fonte?</h3><h3 lang="en">Do you need a source?</h3></div>
+    <div class="two">
+      <p lang="it">In generale si cita tutto ciò che non è tuo e che non è conoscenza comune. I casi dubbi stanno quasi tutti nel confine fra le due cose. Scegli un caso per vedere la risposta.</p><p lang="en">In general you cite everything that isn't yours and isn't common knowledge. Nearly all doubtful cases lie on the border between the two. Choose a case to see the answer.</p>
+      <p class="note" lang="it">Nel dubbio, cita. Una nota di troppo è un piccolo difetto di stile; una nota mancante può diventare un problema di onestà.</p><p class="note" lang="en">When in doubt, cite. One footnote too many is a small flaw of style; a missing one can become a matter of honesty.</p>
+    </div>
+    <div class="casi" id="casi"></div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Come</span><span lang="en">How</span></span><h3 lang="it">Citare alla lettera</h3><h3 lang="en">Quoting word for word</h3></div>
+    <div class="two">
+      <div>
+        <p lang="it">Le citazioni brevi vanno nel testo, tra virgolette; in italiano di solito le caporali «», con le alte “” per una citazione dentro la citazione. Quelle lunghe, oltre le tre o quattro righe, si staccano in un blocco rientrato, senza virgolette e spesso in corpo minore. Se togli una parte, segnalalo con [...]; se aggiungi una parola per rendere chiara la frase, mettila tra parentesi quadre. Il testo citato non si ritocca mai, nemmeno per correggere un errore, che si segnala con [sic].</p><p lang="en">Short quotations go in the running text, within quotation marks; Italian usually uses guillemets «», with “” for a quotation inside a quotation, while English uses double quotation marks with single ones inside. Long quotations, beyond three or four lines, are set off as an indented block, without quotation marks and often in smaller type. If you cut something, mark it with [...]; if you add a word to make the sentence clear, put it in square brackets. The quoted text is never touched up, not even to correct an error, which you flag with [sic].</p>
+      </div>
+      <div>
+        <p lang="it">Cita con parsimonia. Una citazione serve quando le parole esatte contano, perché sono una definizione, una formula celebre o il punto che vuoi discutere; per il resto è meglio parafrasare, con la fonte. Ogni citazione va poi commentata, perché da sola non argomenta nulla; una tesi fatta di citazioni cucite insieme non dice niente di suo.</p><p lang="en">Quote sparingly. A quotation is useful when the exact words matter, because they are a definition, a famous formula or the point you want to discuss; otherwise it is better to paraphrase, with the source. Every quotation then needs comment, because on its own it argues nothing; a thesis made of quotations stitched together says nothing of its own.</p>
+        <p lang="it">Cita ciò che hai letto. Se riprendi una frase trovata in un altro libro senza aver visto l'originale, dichiaralo con «cit. in», seguito dal libro in cui l'hai trovata.</p><p lang="en">Quote what you have read. If you take up a sentence found in another book without having seen the original, say so with “cited in”, followed by the book where you found it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Dove</span><span lang="en">Where</span></span><h3 lang="it">Le note e i due sistemi</h3><h3 lang="en">Footnotes and the two systems</h3></div>
+    <div class="two">
+      <p lang="it">Esistono due grandi sistemi. Nelle discipline umanistiche prevale quello con le note a piè di pagina, dove il numero rimanda a una nota con il riferimento completo; nelle scienze sociali e naturali prevale l'autore-data, con un rimando breve tra parentesi nel testo e i dati completi solo in bibliografia. Il tuo corso ne adotta uno, con le sue varianti; le norme editoriali vincono sempre su qualunque manuale, compreso questo.</p><p lang="en">There are two main systems. In the humanities footnotes prevail, where the number points to a note with the full reference; in the social and natural sciences author-date prevails, with a short reference in brackets in the text and full details only in the bibliography. Your course adopts one, with its variants; the house style always wins over any manual, this one included.</p>
+      <p lang="it">Le note non servono solo ai riferimenti. Ci sono anche le note di contenuto, che ospitano una precisazione, un'obiezione secondaria, un rimando a un dibattito che porterebbe lontano; sono utili, ma se il testo vive più nelle note che nel corpo, qualcosa va riorganizzato. Scegli un sistema per vedere come cambia la stessa frase.</p><p lang="en">Footnotes are not only for references. There are also content notes, which hold a clarification, a secondary objection, a pointer to a debate that would lead too far; they are useful, but if the text lives more in the notes than in the body, something needs reorganising. Choose a system to see how the same sentence changes.</p>
+    </div>
+    <div class="keys" id="nk" style="margin:1rem 0"></div>
+    <div class="nota" id="nota"></div>
+    <p class="note" lang="it">Esempio costruito per mostrare la forma; il numero di pagina è inventato. Le abbreviazioni più comuni: <em>cit.</em> per un'opera già citata in forma completa, <em>Ivi</em> per la stessa opera della nota precedente con pagina diversa, <em>Ibidem</em> per la stessa opera e la stessa pagina.</p><p class="note" lang="en">Example built to show the form; the page number is invented. Abbreviations vary by style. A short form (author, short title, page) or <em>op. cit.</em> points to a work already cited in full; <em>Ibid.</em> points to the work in the previous note, with a new page number if the page changes.</p>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Di chi fidarsi</span><span lang="en">Whom to trust</span></span><h3 lang="it">Le fonti affidabili</h3><h3 lang="en">Reliable sources</h3></div>
+    <div class="two">
+      <p lang="it">Distingui le fonti primarie, cioè i testi, i documenti, le opere e i dati che studi, da quelle secondarie, cioè ciò che altri hanno scritto su di essi. Fra le secondarie pesano di più gli articoli usciti in riviste con revisione fra pari e le monografie di editori accademici; enciclopedie, manuali e Wikipedia sono un buon punto di partenza, da cui si risale alle fonti che citano. Per un sito o un articolo di giornale chiediti chi l'ha scritto, quando e per conto di chi.</p><p lang="en">Distinguish primary sources, that is the texts, documents, works and data you study, from secondary ones, what others have written about them. Among secondary sources, articles in peer-reviewed journals and monographs from academic publishers carry more weight; encyclopaedias, textbooks and Wikipedia are a good starting point, from which you trace back to the sources they cite. For a website or a newspaper article, ask who wrote it, when and on whose behalf.</p>
+      <p lang="it">Le fonti si cercano nei cataloghi delle biblioteche (quello del tuo ateneo e l'OPAC del Servizio bibliotecario nazionale) e nelle banche dati della disciplina, da JSTOR a PhilPapers a Google Scholar, che mostra anche chi ha citato un certo lavoro dopo la sua uscita. Un buon trucco è partire dalla bibliografia del libro più recente e autorevole sul tuo tema; ti dice chi conta e chi è già stato superato.</p><p lang="en">Sources are found in library catalogues (your university's and, in Italy, the OPAC of the national library service, SBN) and in the databases of your discipline, from JSTOR to PhilPapers to Google Scholar, which also shows who cited a given work after it came out. A good trick is to start from the bibliography of the most recent and authoritative book on your topic; it tells you who matters and who has already been superseded.</p>
+    </div>
+    <div class="aff" lang="it" style="margin-top:1.2rem">
+      <div><span class="label">Si citano</span><ul><li>Le opere che studi, in un'edizione critica o di riferimento</li><li>Monografie di editori accademici o di saggistica seria</li><li>Articoli in riviste con revisione fra pari</li><li>Atti di convegno e volumi collettanei curati</li><li>Dati di istituti statistici, archivi, cataloghi museali</li><li>Leggi, sentenze, documenti ufficiali</li></ul><p>Si risale al testo e lo si legge.</p></div>
+      <div><span class="label">Con cautela, per orientarsi</span><ul><li>Wikipedia e le enciclopedie generaliste</li><li>Manuali e divulgazione</li><li>Articoli di giornale, recensioni</li><li>Tesi di laurea altrui</li><li>Preprint non ancora revisionati</li><li>Interviste e conferenze registrate</li></ul><p>Utili per partire; in nota solo se sono loro l'oggetto, o con la fonte originale accanto.</p></div>
+      <div><span class="label">Non si citano</span><ul><li>La risposta di un chatbot</li><li>Siti di riassunti e appunti per studenti</li><li>Blog e pagine senza autore né data</li><li>Post sui social, video senza fonti</li><li>Citazioni celebri da aforismari</li><li>Riviste predatorie, che pubblicano a pagamento senza revisione</li></ul><p>Se contengono un'informazione utile, cerca da dove viene.</p><p>Per capire se una rivista è seria, cerca il titolo nel DOAJ o nell'elenco delle riviste scientifiche dell'ANVUR, e diffida di chi promette la pubblicazione in pochi giorni.</p></div>
+    </div><div class="aff" lang="en" style="margin-top:1.2rem"><div><span class="label">Cite</span><ul><li>The works you study, in a critical or standard edition</li><li>Monographs from academic or serious non-fiction publishers</li><li>Articles in peer-reviewed journals</li><li>Conference proceedings and edited volumes</li><li>Data from statistical institutes, archives, museum catalogues</li><li>Laws, rulings, official documents</li></ul><p>Trace back to the text and read it.</p></div>
+      <div><span class="label">With caution, to find your way</span><ul><li>Wikipedia and general encyclopaedias</li><li>Textbooks and popular works</li><li>Newspaper articles, reviews</li><li>Other people's theses</li><li>Preprints not yet reviewed</li><li>Recorded interviews and lectures</li></ul><p>Useful to start; in a footnote only if they are your object of study, or with the original source alongside.</p></div>
+      <div><span class="label">Don't cite</span><ul><li>A chatbot's answer</li><li>Summary and student-notes websites</li><li>Blogs and pages with no author or date</li><li>Social media posts, videos without sources</li><li>Famous quotations from collections of aphorisms</li><li>Predatory journals, which publish for a fee without review</li></ul><p>If they contain useful information, find out where it comes from.</p><p>To tell whether a journal is serious, look up its title in the DOAJ or in a discipline's own list of recognised journals, and be wary of anyone who promises publication within days.</p></div></div>
+  </div>
+</div></section>
+
+<section id="strumenti"><div class="in">
+  <div class="head"><span class="label"><span lang="it">Quale modello per quale compito</span><span lang="en">Which model for which task</span></span><h2 lang="it">Scegliere lo strumento</h2><h2 lang="en">Choosing the tool</h2></div>
+  <div class="two">
+    <p lang="it">Gli assistenti principali (Claude, ChatGPT, Gemini) offrono oggi due modi di lavorare. In quello veloce il modello risponde subito, scrivendo un frammento dopo l'altro; nella modalità di ragionamento, che ogni servizio chiama a modo suo, il modello prima elabora a lungo il problema e poi risponde. La seconda è più lenta e consuma più quota, ma sbaglia molto meno quando il compito è preciso e verificabile, come controllare una bibliografia, seguire una norma editoriale o trovare il punto debole di un argomento.</p><p lang="en">The main assistants (Claude, ChatGPT, Gemini) now offer two ways of working. In the fast one the model answers at once, writing one fragment after another; in reasoning mode, which every service names in its own way, the model first works through the problem at length and then answers. The second is slower and uses more of your quota, but it makes far fewer mistakes when the task is precise and checkable, such as checking a bibliography, following a style guide or finding the weak point of an argument.</p>
+    <p lang="it">Per il brainstorming, invece, la potenza serve poco e a volte un po' di imprecisione aiuta; un modello veloce che propone venti titoli, dieci domande di ricerca o cinque angolazioni da scartare fa benissimo il suo lavoro. Il terzo strumento è il taccuino che lavora solo sulle fonti che carichi, come Gemini Notebook, di cui si parla nella sezione 5. L'elenco dei modelli di frontiera cambia ogni pochi mesi, e conviene controllarlo sui siti dei produttori.</p><p lang="en">For brainstorming, on the other hand, power matters little and a bit of imprecision sometimes helps; a fast model that proposes twenty titles, ten research questions or five angles to discard does its job very well. The third tool is the notebook that works only on the sources you upload, such as Gemini Notebook, discussed in section 5. The list of frontier models changes every few months, and it is worth checking it on the makers' websites.</p>
+  </div>
+  <div class="compiti" lang="it" style="margin-top:1rem">
+    <div><span>Compito</span><span>Strumento</span><span>Perché</span></div>
+    <div><b>Trovare un argomento, varianti di titolo, domande di ricerca</b><span class="tipo f"><i></i>Veloce</span><span class="why">Serve quantità; le idee le scegli e le scarti tu.</span></div>
+    <div><b>Farsi spiegare un concetto o un passo difficile</b><span class="tipo f"><i></i>Veloce</span><span class="why">Va bene per orientarsi; se il passo è tecnico o la risposta deve essere esatta, meglio il ragionamento.</span></div>
+    <div><b>Citazioni letterali, pagine, contesto di una frase</b><span class="tipo"><i></i>Taccuino</span><span class="why">Il testo viene pescato dal PDF caricato, con il rimando al punto esatto.</span></div>
+    <div><b>Verificare la bibliografia voce per voce</b><span class="tipo r"><i></i>Ragionamento</span><span class="why">Compito lungo e preciso, che richiede di cercare in rete e confrontare.</span></div>
+    <div><b>Applicare le norme editoriali alle note</b><span class="tipo r"><i></i>Ragionamento</span><span class="why">Regole minute da applicare tutte, senza eccezioni distratte.</span></div>
+    <div><b>Valutare la scaletta, trovare buchi argomentativi</b><span class="tipo r"><i></i>Ragionamento</span><span class="why">Bisogna tenere insieme tutta la struttura e cercare le obiezioni migliori.</span></div>
+    <div><b>Rivedere un capitolo (stile, contenuti, note)</b><span class="tipo r"><i></i>Ragionamento</span><span class="why">Una revisione alla volta, ciascuna con un compito solo.</span></div>
+    <div><b>Analizzare dati, controllare un calcolo</b><span class="tipo r"><i></i>Ragionamento</span><span class="why">Con lo strumento di analisi che esegue il codice; il modello da solo sbaglia i conti.</span></div>
+  </div><div class="compiti" lang="en" style="margin-top:1rem"><div><span>Task</span><span>Tool</span><span>Why</span></div>
+    <div><b>Finding a topic, title variants, research questions</b><span class="tipo f"><i></i>Fast</span><span class="why">Quantity is what you need; you choose and discard the ideas.</span></div>
+    <div><b>Having a concept or a difficult passage explained</b><span class="tipo f"><i></i>Fast</span><span class="why">Fine for getting your bearings; if the passage is technical or the answer must be exact, reasoning is better.</span></div>
+    <div><b>Verbatim quotations, pages, the context of a sentence</b><span class="tipo"><i></i>Notebook</span><span class="why">The text is drawn from the uploaded PDF, with a pointer to the exact spot.</span></div>
+    <div><b>Checking the bibliography entry by entry</b><span class="tipo r"><i></i>Reasoning</span><span class="why">A long, precise task that requires searching the web and comparing.</span></div>
+    <div><b>Applying the house style to footnotes</b><span class="tipo r"><i></i>Reasoning</span><span class="why">Minute rules to be applied throughout, without absent-minded exceptions.</span></div>
+    <div><b>Assessing the outline, finding gaps in the argument</b><span class="tipo r"><i></i>Reasoning</span><span class="why">It has to hold the whole structure together and look for the best objections.</span></div>
+    <div><b>Revising a chapter (style, content, footnotes)</b><span class="tipo r"><i></i>Reasoning</span><span class="why">One revision at a time, each with a single task.</span></div>
+    <div><b>Analysing data, checking a calculation</b><span class="tipo r"><i></i>Reasoning</span><span class="why">With the analysis tool that runs code; on its own the model gets sums wrong.</span></div></div>
+  <p class="note" lang="it">Indicazioni aggiornate a novembre 2026. I nomi delle modalità e dei modelli cambiano spesso; la distinzione fra risposta immediata e ragionamento esteso, per ora, regge.</p><p class="note" lang="en">Advice updated to November 2026. The names of modes and models change often; the distinction between immediate answers and extended reasoning holds, for now.</p>
+
+  <p class="note" lang="it">Sulla scelta fra versioni gratuite e a pagamento, e su che cosa fare se non puoi pagare, vedi le domande in cima alla pagina.</p><p class="note" lang="en">On choosing between free and paid versions, and what to do if you can't pay, see the questions at the top of the page.</p>
+</div></section>
+
+<section id="progetto"><div class="in">
+  <div class="head"><span class="label"><span lang="it">Prima di scrivere una riga</span><span lang="en">Before writing a line</span></span><h2 lang="it">Impostare il lavoro</h2><h2 lang="en">Setting up the work</h2></div>
+  <div class="two">
+    <p class="lead" lang="it">Il progetto è lo spazio di lavoro permanente della tesi. Ci carichi una volta sola il materiale stabile e ci scrivi le istruzioni; ogni chat nuova parte già con quel contesto, e non devi rifare la presentazione ogni volta.</p><p class="lead" lang="en">The project is the permanent workspace of your thesis. You upload the stable material once and write the instructions there; every new chat starts with that context already in place, and you don't have to introduce yourself each time.</p>
+    <p lang="it">Le chat lunghe si decompongono; dopo cinquanta o cento messaggi il modello comincia a confondere le fonti e a inventare. Per questo conviene aprire chat nuove spesso, una per capitolo o per fase, ripartendo sempre dal progetto. In Claude, quando i file superano lo spazio della conversazione, il progetto passa da solo a una ricerca interna nei documenti che ne moltiplica la capienza fino a dieci volte; in ChatGPT le istruzioni del progetto valgono solo lì e prevalgono su quelle generali dell'account.</p><p lang="en">Long chats decay; after fifty or a hundred messages the model starts confusing sources and making things up. That is why it pays to open new chats often, one per chapter or stage, always starting again from the project. In Claude, when the files exceed the conversation's space, the project switches on its own to an internal search of the documents that multiplies its capacity up to tenfold; in ChatGPT the project instructions apply only there and take precedence over the account's general ones.</p>
+  </div>
+  <div class="prog" lang="it" style="margin-top:1.2rem">
+    <div class="tt"><span>Progetto · Tesi</span><span>schema</span></div>
+    <div class="box ist"><small>Istruzioni</small><h4>Come deve comportarsi</h4><ul><li>Revisore onesto, obiezioni rigorose</li><li>Citazioni solo dai file caricati</li><li>Norme editoriali del corso per ogni nota</li><li>Lingua e registro della tesi</li></ul></div>
+    <div class="box"><small>File stabili</small><h4>Che cosa deve sapere</h4><ul><li>Norme editoriali del corso (PDF)</li><li>Indice e scaletta aggiornati</li><li>Bibliografia di lavoro</li><li>Capitoli già scritti</li><li>PDF delle fonti principali</li><li>Appunti, schede di lettura</li></ul></div>
+    <div class="chats"><small class="label">Chat brevi, una per fase</small><span>Capitolo 1 · stesura</span><span>Capitolo 1 · revisione stile</span><span>Capitolo 2 · fonti</span><span>Bibliografia · verifica</span><span>Discussione · prova</span></div>
+  </div><div class="prog" lang="en" style="margin-top:1.2rem"><div class="tt"><span>Project · Thesis</span><span>diagram</span></div>
+    <div class="box ist"><small>Instructions</small><h4>How it should behave</h4><ul><li>Honest reviewer, rigorous objections</li><li>Quotations only from uploaded files</li><li>The course's house style for every footnote</li><li>Language and register of the thesis</li></ul></div>
+    <div class="box"><small>Stable files</small><h4>What it needs to know</h4><ul><li>The course's style guide (PDF)</li><li>Updated table of contents and outline</li><li>Working bibliography</li><li>Chapters already written</li><li>PDFs of the main sources</li><li>Notes, reading cards</li></ul></div>
+    <div class="chats"><small class="label">Short chats, one per stage</small><span>Chapter 1 · drafting</span><span>Chapter 1 · style revision</span><span>Chapter 2 · sources</span><span>Bibliography · check</span><span>Defence · rehearsal</span></div></div>
+  <p class="note" lang="it">Schema disegnato. In Claude e ChatGPT si chiama «progetto»; in Gemini il materiale si raccoglie in un taccuino di Gemini Notebook, accessibile anche dall'app Gemini.</p><p class="note" lang="en">Illustrative diagram. In Claude and ChatGPT it is called a “project”; in Gemini the material is gathered in a notebook in Gemini Notebook, which can also be opened from the Gemini app.</p>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Dove si mettono le cose</span><span lang="en">Where things go</span></span><h3 lang="it">Tre strumenti</h3><h3 lang="en">Three tools</h3></div>
+    <div class="tools" lang="it">
+      <div class="tool"><small>Claude</small><b>Progetti</b><p>Nella barra laterale, «Progetti», poi nuovo progetto. I file vanno nella conoscenza del progetto, le regole in «istruzioni del progetto». I PDF caricati qui contano più di qualunque riassunto incollato in chat.</p></div>
+      <div class="tool"><small>ChatGPT</small><b>Progetti</b><p>Nella barra laterale, nuovo progetto; poi aggiungi i file e le istruzioni. Le chat già avviate si possono trascinare dentro il progetto. Il progetto ricorda le chat e i file che contiene.</p></div>
+      <div class="tool"><small>Gemini</small><b>Gemini Notebook</b><p>Fino a luglio 2026 si chiamava NotebookLM. Ogni taccuino raccoglie le fonti (PDF, pagine web, video, documenti di Drive) e risponde solo a partire da quelle, con il rimando al passo. È lo strumento migliore per le citazioni; lo vediamo nella sezione 5.</p></div>
+    </div><div class="tools" lang="en"><div class="tool"><small>Claude</small><b>Projects</b><p>In the sidebar, “Projects”, then new project. Files go into the project knowledge, rules into “project instructions”. PDFs uploaded here count for more than any summary pasted into a chat.</p></div>
+      <div class="tool"><small>ChatGPT</small><b>Projects</b><p>In the sidebar, new project; then add files and instructions. Chats already started can be dragged into the project. The project remembers the chats and files it contains.</p></div>
+      <div class="tool"><small>Gemini</small><b>Gemini Notebook</b><p>Until July 2026 it was called NotebookLM. Each notebook gathers sources (PDFs, web pages, videos, Drive documents) and answers only on their basis, with a pointer to the passage. It is the best tool for quotations; we look at it in section 5.</p></div></div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Allegare</span><span lang="en">Attach</span></span><h3 lang="it">Le norme editoriali, e i PDF</h3><h3 lang="en">House style, and PDFs</h3></div>
+    <div class="two">
+      <p lang="it">Ogni università, talvolta ogni dipartimento, ha le sue norme; virgolette caporali o alte, sistema autore-data o nota a piè di pagina alla Chicago, abbreviazioni latine sì o no, citazioni in lingua originale o tradotte. Prendi il PDF delle norme del tuo corso e caricalo nel progetto, così ogni risposta viene calibrata su quel documento; quando chiedi di formattare una nota, chiedi di farlo rispetto a quel manuale, e falla controllare a un modello con ragionamento.</p><p lang="en">Every university, sometimes every department, has its own rules; guillemets or double quotes, author-date or Chicago-style footnotes, Latin abbreviations or not, quotations in the original language or translated. Take the PDF of your course's style guide and upload it to the project, so every answer is calibrated on that document; when you ask for a footnote to be formatted, ask for it to follow that manual, and have a reasoning model check it.</p>
+      <p lang="it">Lo stesso vale per tutto il resto. Ogni volta che puoi, allega il PDF del libro o dell'articolo di cui parli, invece di affidarti a ciò che il modello ricorda; la precisione cresce di molto, perché il modello legge il testo invece di ricostruirlo da frammenti probabili. Se il PDF è protetto da copia, molti strumenti non riescono a importarlo; in quel caso si può stampare in PDF la versione leggibile o caricare le pagine che servono.</p><p lang="en">The same goes for everything else. Whenever you can, attach the PDF of the book or article you are discussing, instead of relying on what the model remembers; precision rises considerably, because the model reads the text instead of reconstructing it from probable fragments. If the PDF is copy-protected, many tools cannot import it; in that case you can print the readable version to PDF or upload the pages you need.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Un esempio completo</span><span lang="en">A complete example</span></span><h3 lang="it">Istruzioni e file di un progetto</h3><h3 lang="en">A project's instructions and files</h3></div>
+    <p lang="it">Prendiamo una tesi in storia della fotografia su Luigi Ghirri e il paesaggio italiano. A sinistra le istruzioni da incollare nel progetto, con le parti tra parentesi quadre da sostituire; a destra i file da caricare, quelli stabili all'inizio e gli altri via via che il lavoro procede. Le istruzioni possono cambiare a seconda della chat: scegli un tipo per vederne una.</p><p lang="en">Take a thesis in the history of photography on Luigi Ghirri and the Italian landscape. On the left, the instructions to paste into the project, with the parts in square brackets to be replaced; on the right, the files to upload, the stable ones at the start and the others as the work proceeds. Instructions can change depending on the chat: choose a type to see one.</p>
+    <div class="keys" id="ik" style="margin:1rem 0"></div>
+    <div class="esempio">
+      <div class="copia">
+        <small id="iks">Da incollare nelle istruzioni del progetto</small>
+<pre id="sys"></pre>
+        <button class="key" id="sysb">Copia</button>
+      </div>
+      <div>
+        <span class="label"><span lang="it">File del progetto</span><span lang="en">Project files</span></span>
+        <ul class="files">
+          <li><i>pdf</i><b>Norme_editoriali_corso.pdf</b><span lang="it">le norme del tuo corso o del tuo dipartimento</span><span lang="en">your course's or department's house style</span></li>
+          <li><i>doc</i><b>Scaletta_v4.docx</b><span lang="it">indice aggiornato, con una riga per paragrafo</span><span lang="en">updated table of contents, one line per section</span></li>
+          <li><i>doc</i><b>Bibliografia_di_lavoro.docx</b><span lang="it">tutte le voci trovate, anche quelle da scartare</span><span lang="en">every entry found, including those to discard</span></li>
+          <li><i>pdf</i><b>Ghirri_Niente_di_antico.pdf</b><span lang="it">gli scritti dell'autore, fonte primaria</span><span lang="en">the author's own writings, primary source</span></li>
+          <li><i>pdf</i><b>Saggi_critici_su_Ghirri/</b><span lang="it">gli articoli secondari più citati, un PDF ciascuno</span><span lang="en">the most cited secondary articles, one PDF each</span></li>
+          <li><i>doc</i><b>Appunti_di_lettura.docx</b><span lang="it">le tue schede, con le pagine</span><span lang="en">your reading notes, with page numbers</span></li>
+          <li><i>doc</i><b>Cap1_bozza.docx</b><span lang="it">i capitoli scritti, aggiornati a ogni versione</span><span lang="en">the chapters written, updated at every version</span></li>
+          <li><i>txt</i><b>Intervista_curatore_anonimizzata.txt</b><span lang="it">materiali tuoi, privati di nomi e dati personali</span><span lang="en">your own materials, stripped of names and personal data</span></li>
+        </ul>
+        <p class="note" lang="it">Esempio costruito. Carica le fonti in PDF ogni volta che puoi; un titolo nella bibliografia non basta perché il modello lo legga.</p><p class="note" lang="en">Built example. Upload your sources as PDFs whenever you can; a title in the bibliography is not enough for the model to read the book.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Primo rimedio</span><span lang="en">First remedy</span></span><h3 lang="it">Le istruzioni contro la compiacenza</h3><h3 lang="en">Instructions against flattery</h3></div>
+    <div class="figrow">
+      <figure><img src="img/bastani-prompt.jpg" alt="Testo in inglese delle istruzioni date a GPT Base e a GPT Tutor" data-alt-en="English text of the instructions given to GPT Base and GPT Tutor" loading="lazy"><figcaption><span lang="it">Un'istruzione di sistema vera, dall'esperimento di Bastani e colleghi: il tutor deve chiedere prima il lavoro già fatto, dare il minimo indispensabile e non fornire mai la soluzione completa. Cambia il comportamento dello stesso modello. Bastani et al., <em>PNAS</em>, 2025, figura 1.</span><span lang="en">A real system instruction, from the experiment by Bastani and colleagues: the tutor must first ask for the work already done, give the bare minimum and never provide the complete solution. It changes the behaviour of the same model. Bastani et al., <em>PNAS</em>, 2025, figure 1.</span></figcaption></figure>
+      <div>
+        <p lang="it">La <em>sycophancy</em> è la tendenza degli LLM a darti ragione e a lodare le tue idee anche quando sono banali. Nasce dall'addestramento, che premia le risposte gradite agli utenti, e gli utenti in media preferiscono sentirsi dire che sono geniali. Le istruzioni del progetto la attenuano per tutte le conversazioni; l'esempio qui sopra chiede già un revisore che non lodi per abitudine, e se non basta puoi aggiungere il testo qui sotto, più esplicito, alle istruzioni o all'inizio di una chat.</p><p lang="en"><em>Sycophancy</em> is the tendency of LLMs to agree with you and praise your ideas even when they are banal. It comes from training, which rewards the answers users like, and users on average prefer to be told they are brilliant. Project instructions dampen it for every conversation; the example above already asks for a reviewer who doesn't praise out of habit, and if that isn't enough you can add the more explicit text below to the instructions or to the start of a chat.</p>
+        <p lang="it">Il secondo rimedio, la formulazione delle domande, è nella sezione 6.</p><p lang="en">The second remedy, how you phrase your questions, is in section 6.</p>
+      </div>
+    </div>
+    <div class="copia" style="margin-top:1.2rem">
+      <small><span lang="it">Contro la compiacenza · da aggiungere alle istruzioni o all'inizio di una chat</span><span lang="en">Against flattery · to add to the instructions or to the start of a chat</span></small>
+<pre id="comp"></pre>
+      <button class="key" id="compb">Copia</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="leggere"><div class="in">
+  <div class="head"><span class="label"><span lang="it">Le fonti</span><span lang="en">Sources</span></span><h2 lang="it">Leggere</h2><h2 lang="en">Reading</h2></div>
+  <div class="two">
+    <div>
+      <p class="lead" lang="it">A memoria, le citazioni le IA le sbagliano quasi sempre; con la fonte davanti, quasi mai.</p><p class="lead" lang="en">From memory, AIs get quotations wrong almost always; with the source in front of them, almost never.</p>
+      <p lang="it">I modelli generativi non hanno una memoria stabile dei testi. Se chiedi una frase di un libro senza dargli il libro, la ricostruiscono da frammenti probabili e spesso inventano editori, anni, numeri di pagina, frasi intere. Se invece carichi il PDF o indichi la pagina web da cui citare, il modello copia dal testo che ha davanti, e la citazione diretta diventa abbastanza affidabile; resta da aprire il passo e controllarlo, che è questione di un minuto.</p><p lang="en">Generative models have no stable memory of texts. If you ask for a sentence from a book without giving them the book, they reconstruct it from probable fragments and often invent publishers, years, page numbers, whole sentences. If instead you upload the PDF or point to the web page to quote from, the model copies from the text in front of it, and the direct quotation becomes fairly reliable; you still need to open the passage and check it, which takes a minute.</p>
+    </div>
+    <p lang="it">Questo lavoro lo svolgono bene i progetti di Claude e di ChatGPT, e soprattutto Gemini Notebook, che è costruito apposta e accanto a ogni frase mette il rimando al passo. Le fonti che l'IA ti propone di sua iniziativa, invece, vanno cercate e aperte; se non le leggi, o almeno non le esplori, non ha senso metterle in tesi.</p><p lang="en">Claude and ChatGPT projects do this work well, and Gemini Notebook above all, which is built for the purpose and puts a pointer to the passage next to every sentence. Sources the AI suggests on its own initiative, on the other hand, have to be looked up and opened; if you don't read them, or at least explore them, there is no point putting them in your thesis.</p>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Un affondo</span><span lang="en">A closer look</span></span><h3 lang="it">Gemini Notebook, già NotebookLM</h3><h3 lang="en">Gemini Notebook, formerly NotebookLM</h3></div>
+    <figure><img src="img/gemini-notebook.jpg" alt="Interfaccia di Gemini Notebook con tre colonne: fonti a sinistra, risposta in chat con piccoli numeri di citazione al centro, strumenti dello Studio a destra" data-alt-en="Gemini Notebook interface in three columns: sources on the left, chat answer with small citation numbers in the centre, Studio tools on the right" loading="lazy"><figcaption><span lang="it">L'interfaccia di Gemini Notebook: a sinistra le fonti caricate, al centro la risposta con i numeri che rimandano ai passi, a destra lo Studio (panoramiche audio e video, mappe mentali, report, flashcard, quiz, infografiche, slide, tabelle). Fotogramma da un video dimostrativo di Google, luglio 2026.</span><span lang="en">The Gemini Notebook interface: on the left the uploaded sources, in the centre the answer with numbers pointing to the passages, on the right the Studio (audio and video overviews, mind maps, reports, flashcards, quizzes, infographics, slides, tables). Still from a Google demo video, July 2026.</span></figcaption></figure>
+    <div class="two" style="margin-top:1.2rem">
+      <div>
+        <p lang="it">Google lo ha lanciato nel 2023 come NotebookLM e il 16 luglio 2026 lo ha rinominato Gemini Notebook; resta un prodotto a sé, ma i taccuini ora si aprono anche dentro l'app Gemini. Si crea un taccuino per la tesi, o uno per capitolo, e ci si caricano le fonti; PDF, documenti e presentazioni di Drive, pagine web, video di YouTube, file audio. Ogni risposta riporta dei numerini che, cliccati, aprono il passo esatto da cui viene l'informazione; è il modo più rapido per controllare che una frase dica davvero quello che il modello sostiene.</p><p lang="en">Google launched it in 2023 as NotebookLM and on 16 July 2026 renamed it Gemini Notebook; it remains a product of its own, but notebooks now also open inside the Gemini app. You create a notebook for the thesis, or one per chapter, and upload the sources; PDFs, Drive documents and presentations, web pages, YouTube videos, audio files. Every answer carries small numbers which, when clicked, open the exact passage the information comes from; it is the quickest way to check that a sentence really says what the model claims.</p>
+        <p lang="it">Nella versione gratuita un taccuino accoglie cinquanta fonti, ciascuna fino a cinquecentomila parole o 200 MB, e concede un numero limitato di domande al giorno. I PDF protetti da copia non si importano.</p><p lang="en">In the free version a notebook takes fifty sources, each up to five hundred thousand words or 200 MB, and allows a limited number of questions a day. Copy-protected PDFs cannot be imported.</p>
+      </div>
+      <div>
+        <p lang="it">Come usarlo per la tesi.</p><p lang="en">How to use it for your thesis.</p>
+        <ol class="rules" lang="it" style="grid-template-columns:1fr">
+          <li><div><b>Citazioni</b><span>«Trova nelle fonti il passo in cui l'autore definisce X; riportalo alla lettera con pagina e le due frasi prima e dopo.»</span></div></li>
+          <li><div><b>Confronti</b><span>«In che cosa differiscono le definizioni di X date dalle fonti 2, 5 e 7? Cita ciascuna.»</span></div></li>
+          <li><div><b>Mappa</b><span>La mappa mentale e il report dello Studio servono a orientarsi in un gruppo di fonti prima di leggerle.</span></div></li>
+          <li><div><b>Ripasso</b><span>Quiz e flashcard su un capitolo letto aiutano a fissarlo; la panoramica audio è un primo ascolto, e la lettura resta da fare.</span></div></li>
+        </ol><ol class="rules" lang="en" style="grid-template-columns:1fr"><li><div><b>Quotations</b><span>“Find in the sources the passage where the author defines X; quote it word for word with the page and the two sentences before and after.”</span></div></li>
+          <li><div><b>Comparisons</b><span>“How do the definitions of X given by sources 2, 5 and 7 differ? Quote each.”</span></div></li>
+          <li><div><b>Map</b><span>The Studio's mind map and report help you get your bearings in a group of sources before reading them.</span></div></li>
+          <li><div><b>Review</b><span>Quizzes and flashcards on a chapter you have read help fix it in mind; the audio overview is a first listen, and the reading still has to be done.</span></div></li></ol>
+        <p class="note" lang="it">Il taccuino è anche il posto giusto per incrociare le fonti con i tuoi appunti, che si caricano come una fonte qualunque.</p><p class="note" lang="en">The notebook is also the right place to cross the sources with your own notes, which you upload like any other source.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">La piramide delle letture</span><span lang="en">The reading pyramid</span></span><h3 lang="it">Esplorare i libri senza leggerli tutti</h3><h3 lang="en">Exploring books without reading them all</h3></div>
+    <div class="figrow">
+      <div>
+        <p lang="it">Non sei obbligato a leggere per intero ogni libro che citi. Lo diceva già <button class="p" data-p="eco">Eco</button> nel 1977, distinguendo le fonti primarie dalle secondarie; queste ultime si esplorano, e con le IA l'esplorazione diventa molto più rapida.</p><p lang="en">You don't have to read every book you cite in full. <button class="p" data-p="eco">Eco</button> already said so in 1977, distinguishing primary from secondary sources; the latter are explored, and with AI the exploration becomes much faster.</p>
+        <p lang="it">Conviene pensare alle letture come a una piramide. In cima ci sono pochi libri fondanti, quelli su cui poggia la tua idea, e quelli si leggono tutti, con le IA al massimo a spiegarti i passi difficili. Al centro stanno le opere da cui ti servono alcuni capitoli. Alla base c'è tutto il resto, cioè i paper e i saggi che ti servono per un punto solo; li carichi nel progetto o nel taccuino, chiedi dove trattano la tua questione, leggi quelle pagine e le citi con precisione. L'IA ti aiuta anche a spostare un'opera da un livello all'altro, quando un libro che credevi secondario si rivela centrale.</p><p lang="en">It helps to think of your reading as a pyramid. At the top are a few foundational books, the ones your idea rests on, and those you read in full, with AI at most explaining the difficult passages. In the middle are works from which you need a few chapters. At the base is everything else, the papers and essays you need for a single point; you upload them to the project or notebook, ask where they deal with your question, read those pages and cite them precisely. AI also helps you move a work from one level to another, when a book you thought secondary turns out to be central.</p>
+      </div>
+      <figure class="eco"><img src="img/eco-tesi-1977.jpg" data-src-en="img/eco-thesis-mit-2015.jpg" data-src-it="img/eco-tesi-1977.jpg" alt="Copertina gialla e blu di Come si fa una tesi di laurea di Umberto Eco, Tascabili Bompiani, con un disegno di una figura che scrive a un tavolo sommersa da una nuvola di riccioli" data-alt-en="Cover of Umberto Eco's How to Write a Thesis, MIT Press: coral red bands above and below a black and white photograph of the author at a desk among stacks of books" loading="lazy"><figcaption><span lang="it">Umberto Eco, <em>Come si fa una tesi di laurea. Le materie umanistiche</em>, Bompiani 1977, copertina dei Tascabili.</span><span lang="en">Umberto Eco, <em>How to Write a Thesis</em>, trans. Caterina Mongiat Farina and Geoff Farina, MIT Press 2015, cover of the paperback edition.</span></figcaption></figure>
+    </div>
+    <figure><svg class="gr" viewBox="0 0 760 290" role="img" aria-label="Tre modi di leggere: pochi libri letti per intero, alcuni letti in parte, molti esplorati con l'IA" data-aria-en="Three ways of reading: a few books read in full, some read in part, many explored with AI"><g transform="translate(130,0)"><polygon class="bk" points="350,14 434,94 266,94"/><text class="i" x="350" y="66" lang="it">leggi tutto</text><text class="i" x="350" y="66" lang="en">read it all</text><polygon class="bx" points="262,100 438,100 526,184 174,184"/><text class="" x="350" y="138" lang="it">leggi le parti che servono</text><text class="" x="350" y="138" lang="en">read the parts you need</text><text class="sm" x="350" y="156" lang="it">capitoli e pagine indicati</text><text class="sm" x="350" y="156" lang="en">chapters and pages indicated</text><polygon class="bx" points="170,190 530,190 620,274 80,274" style="fill:none;stroke-dasharray:5 4"/><text class="" x="350" y="228" lang="it">esplora con l'IA</text><text class="" x="350" y="228" lang="en">explore with AI</text><text class="sm" x="350" y="246" lang="it">riassunti, ricerca del punto, domande</text><text class="sm" x="350" y="246" lang="en">summaries, finding the point, questions</text></g><text class="t" x="0" y="54" style="text-anchor:start" lang="it">poche opere</text><text class="t" x="0" y="54" style="text-anchor:start" lang="en">a few works</text><text class="sm" x="0" y="69" style="text-anchor:start" lang="it">i libri fondanti</text><text class="sm" x="0" y="69" style="text-anchor:start" lang="en">the foundational books</text><text class="t" x="0" y="142" style="text-anchor:start" lang="it">qualche decina</text><text class="t" x="0" y="142" style="text-anchor:start" lang="en">a few dozen</text><text class="sm" x="0" y="157" style="text-anchor:start" lang="it">monografie e saggi utili</text><text class="sm" x="0" y="157" style="text-anchor:start" lang="en">useful monographs and essays</text><text class="t" x="0" y="232" style="text-anchor:start" lang="it">tutto il resto</text><text class="t" x="0" y="232" style="text-anchor:start" lang="en">everything else</text><text class="sm" x="0" y="247" style="text-anchor:start" lang="it">paper che servono per un punto</text><text class="sm" x="0" y="247" style="text-anchor:start" lang="en">papers needed for one point</text></svg><figcaption><span lang="it">Schema disegnato. Le quantità cambiano da tesi a tesi; resta la proporzione, poche opere lette per intero e molte interrogate per un punto.</span><span lang="en">Illustrative diagram. The quantities change from thesis to thesis; the proportion stays, a few works read in full and many questioned for a single point.</span></figcaption></figure>
+    <div class="versus" style="margin-top:1.2rem" lang="it">
+      <div><span class="label">Il libro fondante</span><ul><li>Esempio: <em>Niente di antico sotto il sole</em> per una tesi su Ghirri</li><li>Lo leggi tutto, con la matita</li><li>Prendi appunti tuoi, con le pagine</li><li>All'IA chiedi di spiegarti i passi oscuri, non di riassumerlo</li><li>In tesi lo discuti, lo citi spesso, ne mostri i limiti</li></ul></div>
+      <div><span class="label">Il paper che dice una cosa che ti serve</span><ul><li>Esempio: un articolo di quaranta pagine con un paragrafo sul tuo autore</li><li>Lo carichi e chiedi dove tratta il tuo punto</li><li>Leggi quelle pagine, non il riassunto</li><li>Controlli che l'abstract non prometta più dei dati</li><li>In tesi lo citi una volta, con la pagina esatta</li></ul></div>
+    </div><div class="versus" style="margin-top:1.2rem" lang="en"><div><span class="label">The foundational book</span><ul><li>Example: <em>Niente di antico sotto il sole</em> for a thesis on Ghirri</li><li>You read it all, pencil in hand</li><li>You take your own notes, with page numbers</li><li>You ask the AI only to explain the obscure passages, and leave summaries aside</li><li>In the thesis you discuss it, cite it often, show its limits</li></ul></div>
+      <div><span class="label">The paper that says one thing you need</span><ul><li>Example: a forty-page article with one paragraph on your author</li><li>You upload it and ask where it deals with your point</li><li>You read those pages, skipping the summary</li><li>You check that the abstract doesn't promise more than the data</li><li>In the thesis you cite it once, with the exact page</li></ul></div></div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Farsi spiegare</span><span lang="en">Getting things explained</span></span><h3 lang="it">Interrogare un paper sui punti oscuri</h3><h3 lang="en">Questioning a paper on its obscure points</h3></div>
+    <div class="two">
+      <p lang="it">Hai davanti un articolo di un'altra disciplina, con un metodo statistico che non conosci, una formula, un gergo; carichi il PDF e chiedi spiegazioni sul passo preciso, come faresti con un collega paziente che l'ha letto tutto. Il modello lavora sul testo che hai caricato, e puoi fare domande finché non hai capito; sei tu a guidare, e per questo impari.</p><p lang="en">You have in front of you an article from another discipline, with a statistical method you don't know, a formula, jargon; you upload the PDF and ask for explanations of the precise passage, as you would with a patient colleague who has read it all. The model works on the text you uploaded, and you can keep asking until you understand; you are the one leading, and that is why you learn.</p>
+      <p lang="it">Conviene anche chiedere che cosa l'articolo non dice. Gli abstract tendono a enfatizzare i risultati e a tacere i limiti, una pratica che si chiama <em>spin</em>; un modello con il PDF davanti sa confrontare ciò che l'abstract promette con ciò che i dati mostrano. Scegli una richiesta per confrontare la versione debole e quella che funziona.</p><p lang="en">It is also worth asking what the article doesn't say. Abstracts tend to emphasise results and pass over limitations, a practice called <em>spin</em>; a model with the PDF in front of it can compare what the abstract promises with what the data show. Choose a request to compare the weak version with the one that works.</p>
+    </div>
+    <div class="keys" id="prk" style="margin:1rem 0"></div>
+    <div class="prompts" id="pr"></div>
+  </div>
+</div></section>
+
+<section id="scrivere"><div class="in">
+  <div class="head"><span class="label"><span lang="it">Chi scrive</span><span lang="en">Who writes</span></span><h2 lang="it">Scrivere</h2><h2 lang="en">Writing</h2></div>
+  <div class="two">
+    <div>
+      <p class="lead" lang="it">La struttura la guidi tu, e le parti in cui argomenti le scrivi tu.</p><p class="lead" lang="en">You guide the structure, and you write the parts where you argue.</p>
+      <p lang="it">L'IA sa valutare e migliorare la tua scaletta, può proporre alternative e segnalare buchi argomentativi; quello che non deve fare è costruirla al posto tuo da zero. Scrivi prima la tua, poi chiedi di smontarla.</p><p lang="en">AI can assess and improve your outline, propose alternatives and point out gaps in the argument; what it shouldn't do is build it for you from scratch. Write yours first, then ask it to take it apart.</p>
+      <p lang="it">Alla macchina si possono affidare, se proprio, le parti compilative, come la ricostruzione del contesto storico, la biografia di un autore, il riassunto dello stato degli studi o la descrizione di un corpus. Anche lì, però, rivedi ogni frase e controlla ogni dato, perché quello che firmi resta tuo.</p><p lang="en">The machine can be trusted, if you must, with the background sections, such as the reconstruction of historical context, an author's biography, a summary of the state of research or the description of a corpus. Even there, though, you revise every sentence and check every fact, because what you sign remains yours.</p>
+    </div>
+    <div>
+      <p lang="it">Le IA scrivono meglio di molti studenti, e anche di parecchi docenti, ma in un modo riconoscibilissimo, con tic retorici molto visibili; per ora la scrittura «standard IA» è così inflazionata da essere diventata insopportabile. L'uso giusto è imparare. Chiedi perché una frase tua non funziona, confronta la tua versione con la sua, guarda come ha sciolto un periodo contorto, e poi riscrivi da te; l'obiettivo è scrivere meglio di come scrivi adesso, e alla fine anche meglio di lei.</p><p lang="en">AIs write better than many students, and better than quite a few lecturers, but in a highly recognisable way, with very visible rhetorical tics; for now “standard AI” prose is so overused that it has become unbearable. The right use is learning. Ask why a sentence of yours doesn't work, compare your version with the AI's, look at how it untangled a convoluted sentence, and then rewrite it yourself; the aim is to write better than you write now, and in the end better than the AI too.</p>
+      <p class="note" lang="it">Se non la usi per imparare, scrivi da solo o da sola. Una tesi scritta dalla macchina e appena ritoccata non ti insegna nulla, e si sente.</p><p class="note" lang="en">If you don't use it to learn, write on your own. A thesis written by the machine and barely touched up teaches you nothing, and it shows.</p>
+    </div>
+  </div>
+  <div class="versus" style="margin-top:1.2rem" lang="it">
+    <div><span class="label">Può scriverle l'IA, e tu le rivedi tutte</span><ul><li>Contesto storico e biografico</li><li>Stato degli studi, cioè chi ha detto che cosa</li><li>Descrizione di un corpus, di un archivio, di un dataset</li><li>Sintesi tecniche di metodi già noti</li></ul></div>
+    <div><span class="label">Le scrivi tu</span><ul><li>La domanda e la tesi che sostieni</li><li>L'analisi delle fonti e delle opere</li><li>Le obiezioni e le risposte</li><li>Introduzione e conclusioni</li></ul></div>
+  </div><div class="versus" style="margin-top:1.2rem" lang="en"><div><span class="label">The AI may write these, and you revise them all</span><ul><li>Historical and biographical context</li><li>State of research, that is who said what</li><li>Description of a corpus, an archive, a dataset</li><li>Technical summaries of established methods</li></ul></div>
+    <div><span class="label">You write these</span><ul><li>The question and the thesis you defend</li><li>The analysis of sources and works</li><li>Objections and replies</li><li>Introduction and conclusions</li></ul></div></div>
+  <div class="versus" style="margin-top:1.2rem">
+    <div><span class="label"><span lang="it">I tic della prosa standard, da riconoscere e togliere</span><span lang="en">The tics of standard prose, to spot and remove</span></span><ul lang="it"><li>Frasi brevi e paratattiche di stampo anglosassone</li><li>L'epanortosi enfatica, nella forma «non X, ma Y»</li><li>Terne di aggettivi o di sostantivi in sequenza</li><li>Un'enfasi a metà fra l'oratoria e il marketing</li><li>Parole feticcio come <em>cruciale</em>, <em>navigare</em>, <em>cogliere</em>, <em>tessuto</em>, <em>paesaggio</em>, <em>intricato</em></li></ul><ul lang="en"><li>Short, choppy sentences one after another</li><li>Emphatic correction, in the form “not X, but Y”</li><li>Triads of adjectives or nouns in a row</li><li>An emphasis halfway between oratory and marketing</li><li>Pet words such as <em>crucial</em>, <em>navigate</em>, <em>delve</em>, <em>tapestry</em>, <em>landscape</em>, <em>intricate</em></li></ul></div>
+    <div><span class="label"><span lang="it">Domande che chiedono giudizio (secondo rimedio contro la compiacenza)</span><span lang="en">Questions that ask for judgement (the second remedy against flattery)</span></span><ul lang="it"><li>Invece di «funziona questo capitolo?», «elenca le obiezioni a questo capitolo e indica il punto più debole»</li><li>Invece di «la mia tesi è originale?», «chi ha già detto cose simili, e meglio di me, e che cosa aggiungo io?»</li><li>Invece di «è chiaro?», «riassumi in tre righe che cosa sostiene questo paragrafo»; se il riassunto è sbagliato, il paragrafo non è chiaro</li></ul><ul lang="en"><li>Instead of “does this chapter work?”, “list the objections to this chapter and point out the weakest spot”</li><li>Instead of “is my thesis original?”, “who has already said similar things, and better than me, and what do I add?”</li><li>Instead of “is it clear?”, “sum up in three lines what this paragraph argues”; if the summary is wrong, the paragraph isn't clear</li></ul></div>
+  </div>
+  <div class="two" style="margin-top:1.2rem">
+    <p lang="it">Le IA sono mimetiche. Tendono a imitare il tuo registro, sicché a richieste sciatte rispondono con un italiano sciatto e a testi dettagliati con risultati più precisi; conviene scrivere le richieste con la stessa cura con cui scriveresti al relatore.</p><p lang="en">AIs are mimetic. They tend to imitate your register, so sloppy requests get sloppy prose back and detailed texts get more precise results; it pays to write your requests with the same care you would put into writing to your supervisor.</p>
+    <p lang="it">Un modo onesto di scrivere con l'IA è parlare prima, a voce o per appunti, e chiedere poi al modello di mettere in ordine quello che hai detto senza aggiungere nulla; il pensiero è tuo, la macchina fa da segretario. Anche quel testo va riscritto, ed è un buon esercizio, perché vedi subito che cosa del tuo ragionamento regge sulla pagina.</p><p lang="en">An honest way to write with AI is to talk first, aloud or in notes, and then ask the model to put what you said in order without adding anything; the thinking is yours, the machine acts as secretary. That text, too, must be rewritten, and it is a good exercise, because you see at once which parts of your reasoning hold up on the page.</p>
+  </div>
+</div></section>
+
+<section id="verificare"><div class="in">
+  <div class="head"><span class="label"><span lang="it">Il primo risultato non basta</span><span lang="en">The first result is not enough</span></span><h2 lang="it">Verificare</h2><h2 lang="en">Checking</h2></div>
+  <div class="two">
+    <p class="lead" lang="it">La risposta di un modello è una bozza da controllare. Lo stesso modello, interrogato due volte, può dare risposte diverse; un altro modello, messo a fare il revisore, trova errori che il primo non vede.</p><p class="lead" lang="en">A model's answer is a draft to be checked. The same model, asked twice, can give different answers; another model, set to work as reviewer, finds errors the first one doesn't see.</p>
+    <p lang="it">Non tutto va verificato allo stesso modo, altrimenti la tesi non finisce più. Il controllo si proporziona all'importanza; quello che finisce in tesi come fatto, dato o citazione si controlla sempre sulla fonte, quello che ti serve solo per orientarti basta confrontarlo con un'altra voce, e un elenco di titoli possibili non si verifica affatto.</p><p lang="en">Not everything needs checking in the same way, or the thesis will never end. Checks are proportioned to importance; whatever goes into the thesis as a fact, figure or quotation is always checked against the source, whatever only helps you find your way can simply be compared with another voice, and a list of possible titles isn't checked at all.</p>
+  </div>
+  <div class="triage" lang="it" style="margin-top:1rem">
+    <div class="alto"><span class="liv">Va in tesi<span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></span></span><span>Citazioni, dati, date, nomi, pagine, voci di bibliografia, affermazioni su cui poggia l'argomento</span><span class="ex">Controllo sul testo originale, sempre, e per i passaggi delicati la catena completa qui sotto</span></div>
+    <div><span class="liv">Ti orienta<span class="bar"><i class="on"></i><i class="on"></i><i></i></span></span><span>La spiegazione di un concetto, il riassunto di un libro secondario, una mappa del dibattito</span><span class="ex">Un confronto: un'altra IA, un manuale, la voce di un'enciclopedia; se torna, prosegui</span></div>
+    <div><span class="liv">Ti fa pensare<span class="bar"><i class="on"></i><i></i><i></i></span></span><span>Titoli possibili, domande di ricerca, obiezioni da considerare, refusi da correggere</span><span class="ex">Nessuna verifica; scegli tu che cosa tenere</span></div>
+  </div><div class="triage" lang="en" style="margin-top:1rem"><div class="alto"><span class="liv">Goes in the thesis<span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></span></span><span>Quotations, figures, dates, names, pages, bibliography entries, claims the argument rests on</span><span class="ex">Check against the original text, always, and for delicate passages the full chain below</span></div>
+    <div><span class="liv">Helps you find your way<span class="bar"><i class="on"></i><i class="on"></i><i></i></span></span><span>The explanation of a concept, the summary of a secondary book, a map of the debate</span><span class="ex">One comparison: another AI, a textbook, an encyclopaedia entry; if it matches, carry on</span></div>
+    <div><span class="liv">Gets you thinking<span class="bar"><i class="on"></i><i></i><i></i></span></span><span>Possible titles, research questions, objections to consider, typos to fix</span><span class="ex">No check; you decide what to keep</span></div></div>
+  <p lang="it" style="margin-top:1.2rem">Le IA sono molto più brave a controllare che a produrre senza sbagliare, e per i passaggi che contano conviene sfruttarlo con una piccola catena di verifiche, alla fine della quale decidi tu. Clicca le tappe per vedere che cosa chiedere a ciascuna.</p><p lang="en" style="margin-top:1.2rem">AIs are much better at checking than at producing without mistakes, and for the passages that matter it is worth exploiting this with a small chain of checks, at the end of which you decide. Click the stages to see what to ask at each.</p>
+  <div class="flow" id="flow"></div>
+  <div class="flowtxt" id="flowtxt"></div>
+  <p class="note" lang="it">Schema disegnato.</p><p class="note" lang="en">Illustrative diagram.</p>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Voce per voce</span><span lang="en">Entry by entry</span></span><h3 lang="it">La bibliografia</h3><h3 lang="en">The bibliography</h3></div>
+    <figure><svg class="gr" viewBox="0 0 700 200" role="img" aria-label="Verifica della bibliografia: la lista si divide in blocchi, due modelli di aziende diverse la controllano, dove discordano controlli tu" data-aria-en="Checking the bibliography: the list is split into blocks, two models from different companies check it, you check where they disagree"><rect class="bx" x="0" y="60" width="96" height="80"/><path class="rl" d="M12 78H84M12 90H84M12 102H84M12 114H84M12 126H84"/><text class="sm" x="48" y="158" lang="it">bibliografia</text><text class="sm" x="48" y="158" lang="en">bibliography</text><path class="ln" d="M102 100H130M124 94l6 6-6 6"/><rect class="bx" x="138" y="44" width="64" height="32"/><text class="sm" x="170" y="64" lang="it">blocco 1</text><text class="sm" x="170" y="64" lang="en">block 1</text><rect class="bx" x="138" y="88" width="64" height="32"/><text class="sm" x="170" y="108" lang="it">blocco 2</text><text class="sm" x="170" y="108" lang="en">block 2</text><rect class="bx" x="138" y="132" width="64" height="32"/><text class="sm" x="170" y="152" lang="it">blocco 3</text><text class="sm" x="170" y="152" lang="en">block 3</text><text class="sm" x="170" y="186" lang="it">20–30 voci</text><text class="sm" x="170" y="186" lang="en">20–30 entries</text><path class="ln" d="M208 72L266 52M208 104H266M208 148L266 152" style="stroke-width:1"/><rect class="bk" x="272" y="28" width="150" height="56"/><text class="i" x="347" y="52" lang="it">modello A</text><text class="i" x="347" y="52" lang="en">model A</text><text class="i sm" x="347" y="68" style="fill:var(--bg);opacity:.8" lang="it">ragionamento e rete</text><text class="i sm" x="347" y="68" style="fill:var(--bg);opacity:.8" lang="en">reasoning and web</text><rect class="bk" x="272" y="116" width="150" height="56"/><text class="i" x="347" y="140" lang="it">modello B</text><text class="i" x="347" y="140" lang="en">model B</text><text class="i sm" x="347" y="156" style="fill:var(--bg);opacity:.8" lang="it">di un'altra azienda</text><text class="i sm" x="347" y="156" style="fill:var(--bg);opacity:.8" lang="en">from another company</text><path class="ln" d="M428 56L486 92M428 144L486 108"/><path class="ln" d="M480 84l6 8-9 2M478 116l8-8 1 9"/><rect class="bx" x="492" y="70" width="88" height="60"/><text x="536" y="96" lang="it">confronto</text><text x="536" y="96" lang="en">compare</text><text class="sm" x="536" y="112" lang="it">le due liste</text><text class="sm" x="536" y="112" lang="en">the two lists</text><path class="ln" d="M586 100H614M608 94l6 6-6 6"/><circle class="ring" cx="656" cy="100" r="38"/><text x="656" y="96" lang="it">controlli</text><text x="656" y="96" lang="en">you</text><text x="656" y="111" lang="it">tu</text><text x="656" y="111" lang="en">check</text><text class="sm" x="656" y="160" lang="it">dove discordano</text><text class="sm" x="656" y="160" lang="en">if they differ</text></svg><figcaption><span lang="it">Schema disegnato. Su elenchi lunghi l'attenzione del modello cala, quindi la bibliografia si divide in blocchi; due modelli di aziende diverse sbagliano in modi diversi, e dove le loro segnalazioni non coincidono serve il tuo controllo.</span><span lang="en">Illustrative diagram. On long lists the model's attention drops, so the bibliography is split into blocks; two models from different companies make different mistakes, and where their reports don't coincide your own check is needed.</span></figcaption></figure>
+    <div class="esempio" style="margin-top:1.2rem">
+      <div class="copia">
+        <small><span lang="it">La richiesta, per ogni blocco</span><span lang="en">The request, for each block</span></small>
+<pre id="bibp"></pre>
+        <button class="key" id="bibb">Copia</button>
+      </div>
+      <div class="bib" lang="it">
+        <span class="tt">Che cosa ti torna indietro · esempio costruito</span>
+        <div class="rg"><span class="st ok">✓</span><span class="voce">Eco, U., <em>Come si fa una tesi di laurea</em>, Bompiani, Milano 1977.</span><span class="esito">Trovata; dati corretti.</span></div>
+        <div class="rg"><span class="st">!</span><span class="voce">Barthes, R., <em>La camera chiara</em>, Einaudi, Torino 1995.</span><span class="esito">Esiste, ma la prima edizione Einaudi è del 1980; se citi una ristampa, indicalo.</span></div>
+        <div class="rg"><span class="st no">✕</span><span class="voce">Bianchetti, G., <em>Estetica delle macchine pensanti</em>, il Mulino, Bologna 2019.</span><span class="esito">Non trovata in nessun catalogo; probabilmente inventata. Toglila o risali a dove l'hai presa.</span></div>
+      </div><div class="bib" lang="en"><span class="tt">What comes back · built example</span>
+        <div class="rg"><span class="st ok">✓</span><span class="voce">Eco, U., <em>How to Write a Thesis</em>, trans. C. Mongiat Farina and G. Farina, MIT Press, Cambridge, MA 2015.</span><span class="esito">Found; details correct.</span></div>
+        <div class="rg"><span class="st">!</span><span class="voce">Barthes, R., <em>La camera chiara</em>, Einaudi, Torino 1995.</span><span class="esito">Exists, but the first Einaudi edition dates from 1980; if you cite a reprint, say so.</span></div>
+        <div class="rg"><span class="st no">✕</span><span class="voce">Bianchetti, G., <em>Estetica delle macchine pensanti</em>, il Mulino, Bologna 2019.</span><span class="esito">Not found in any catalogue; probably invented. Remove it or trace where you got it from.</span></div></div>
+    </div>
+    <p lang="it" style="margin-top:1.2rem">Qualche errore minore può sfuggire alla verifica, che pure scova bene gli errori grossolani e soprattutto le invenzioni totali; lì aiuta il secondo modello. Le voci segnalate le controlli tu, aprendo il catalogo o il libro.</p><p lang="en" style="margin-top:1.2rem">Some minor errors may slip past the check, which does catch the gross ones, above all outright inventions; that is where the second model helps. You check the flagged entries yourself, by opening the catalogue or the book.</p>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Rileggere</span><span lang="en">Rereading</span></span><h3 lang="it">Le revisioni, e quando smettere</h3><h3 lang="en">Revisions, and when to stop</h3></div>
+    <div class="two">
+      <p lang="it">Far rileggere il tuo testo all'IA è molto utile, ma devi chiedere una revisione professionale e rigorosa, e dividere i compiti; una chat per lo stile, una per le note, una per i contenuti. Un modello a cui chiedi tutto insieme fa tutto peggio.</p><p lang="en">Having AI reread your text is very useful, but you have to ask for a professional, rigorous review, and split the tasks; one chat for style, one for footnotes, one for content. A model asked to do everything at once does everything worse.</p>
+      <p lang="it">Non farti prendere la mano. Troppe revisioni sono un danno quanto nessuna, perché la macchina, se le chiedi di trovare difetti, ne trova anche dove non ce ne sono. Quando le correzioni diventano marginali e ripetitive, o quando non sei d'accordo con loro, è il momento di smettere.</p><p lang="en">Don't get carried away. Too many revisions do as much damage as none, because the machine, if you ask it to find flaws, finds them even where there are none. When the corrections become marginal and repetitive, or when you disagree with them, it is time to stop.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Prima della consegna</span><span lang="en">Before submission</span></span><h3 lang="it">Un elenco di controllo</h3><h3 lang="en">A checklist</h3></div>
+    <ul class="check" lang="it">
+      <li>Ogni citazione virgolettata è stata controllata sul testo, con la pagina giusta.</li>
+      <li>Ogni voce della bibliografia esiste, e l'ho almeno aperta.</li>
+      <li>Note e bibliografia seguono le norme del corso.</li>
+      <li>Nessun paragrafo è stato incollato senza essere rivisto, e le parti in cui argomento le ho scritte io.</li>
+      <li>So spiegare a voce ogni passaggio dell'argomentazione.</li>
+      <li>So da dove viene ogni dato e ogni numero.</li>
+      <li>Le immagini generate, se ci sono, sono dichiarate con lo strumento usato.</li>
+      <li>Ho preparato la dichiarazione d'uso, se il mio ateneo la chiede.</li>
+    </ul><ul class="check" lang="en"><li>Every quotation in quotation marks has been checked against the text, with the right page.</li>
+      <li>Every bibliography entry exists, and I have at least opened it.</li>
+      <li>Footnotes and bibliography follow the course's house style.</li>
+      <li>No paragraph was pasted in without revision, and I wrote the parts where I argue.</li>
+      <li>I can explain every step of the argument aloud.</li>
+      <li>I know where every fact and every number comes from.</li>
+      <li>Generated images, if any, are declared together with the tool used.</li>
+      <li>I have prepared the declaration of use, if my university requires one.</li></ul>
+  </div>
+</div></section>
+
+<section id="regole"><div class="in">
+  <div class="head"><span class="label"><span lang="it">Dichiarare, proteggere, essere giudicati</span><span lang="en">Declaring, protecting, being judged</span></span><h2 lang="it">Regole, privacy, rilevatori</h2><h2 lang="en">Rules, privacy, detectors</h2></div>
+  <div class="two">
+    <div>
+      <p lang="it">Molti atenei italiani hanno ormai linee guida sull'IA nelle tesi, e quasi tutte chiedono una dichiarazione. Ca' Foscari, per esempio, chiede di indicare nella tesi quali strumenti sono stati usati, in quali fasi del lavoro e per quali scopi, e di dichiarare di aver verificato l'accuratezza dei contenuti; raccomanda anche di parlarne prima con il relatore. Brescia chiede di qualificare l'uso come sostanziale o non sostanziale; un vademecum dell'Università di Bari la definisce obbligatoria.</p><p lang="en">Many Italian universities now have guidelines on AI in theses, and almost all of them ask for a declaration. Ca' Foscari, for example, asks you to state in the thesis which tools were used, at which stages of the work and for what purposes, and to declare that you have checked the accuracy of the content; it also recommends discussing it with your supervisor beforehand. Brescia asks you to classify the use as substantial or non-substantial; a handbook from the University of Bari calls the declaration mandatory.</p>
+      <p lang="it">La prima cosa da fare è leggere le regole del tuo ateneo e del tuo corso, e chiedere al relatore come la pensa. Le regole cambiano spesso e non sono uniformi; conviene cercare la pagina aggiornata sul sito dell'università.</p><p lang="en">The first thing to do is read the rules of your university and your course, and ask your supervisor what they think. Rules change often and are not uniform; it is best to look for the updated page on the university's website.</p>
+    </div>
+    <div>
+      <p lang="it">Le linee guida, però, chiedono una dichiarazione che nessuno può verificare. Chi la fa onestamente si espone al sospetto e al pregiudizio della commissione; chi tace non rischia quasi nulla, perché i rilevatori, come si vede più sotto, colpiscono proprio i testi ritoccati in modo dichiarabile e lasciano passare quelli camuffati. Una norma che non si può far rispettare finisce per premiare chi la aggira. È un'ipocrisia istituzionale.</p><p lang="en">The guidelines, though, ask for a declaration nobody can verify. Those who make it honestly expose themselves to the committee's suspicion and prejudice; those who keep quiet risk almost nothing, because detectors, as shown below, flag precisely the lightly retouched texts an honest declaration would describe and let disguised ones through. A rule that cannot be enforced ends up rewarding those who get round it. It is institutional hypocrisy.</p>
+      <p lang="it">Io continuo comunque a consigliare di dichiarare, e con precisione. Una dichiarazione vaga («ho usato l'IA») non serve a nessuno; una dichiarazione che dice che cosa hai fatto con quale strumento ti protegge, ed è anche un modo di rivendicare un metodo.</p><p lang="en">I still advise declaring, and precisely. A vague declaration (“I used AI”) is of no use to anyone; a declaration that says what you did with which tool protects you, and is also a way of claiming a method.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Un fac-simile</span><span lang="en">A template</span></span><h3 lang="it">Comporre la dichiarazione</h3><h3 lang="en">Composing the declaration</h3></div>
+    <div class="dich">
+      <div id="dichf">
+        <fieldset><legend><span lang="it">Strumenti</span><span lang="en">Tools</span></legend>
+          <label><input type="checkbox" data-t="Claude (Anthropic)" checked> Claude</label>
+          <label><input type="checkbox" data-t="ChatGPT (OpenAI)"> ChatGPT</label>
+          <label><input type="checkbox" data-t="Gemini (Google)"> Gemini</label>
+          <label><input type="checkbox" data-t="Gemini Notebook (Google)" checked> Gemini Notebook</label>
+        </fieldset>
+        <fieldset><legend><span lang="it">Usi</span><span lang="en">Uses</span></legend>
+          <label><input type="checkbox" data-u="l'esplorazione preliminare della letteratura e la ricerca di fonti, poi consultate direttamente" checked data-ue="preliminary exploration of the literature and the search for sources, which I then consulted directly"> <span lang="it">Esplorazione della letteratura</span><span lang="en">Literature exploration</span></label>
+          <label><input type="checkbox" data-u="la sintesi di capitoli di fonti secondarie, per individuare le parti da leggere" checked data-ue="summarising chapters of secondary sources, to identify the parts to read"> <span lang="it">Sintesi di fonti secondarie</span><span lang="en">Summaries of secondary sources</span></label>
+          <label><input type="checkbox" data-u="la spiegazione di passi, metodi e concetti di difficile comprensione nelle fonti" data-ue="explaining passages, methods and concepts in the sources that were hard to understand"> <span lang="it">Spiegazione di passi difficili</span><span lang="en">Explaining difficult passages</span></label>
+          <label><input type="checkbox" data-u="il reperimento e il controllo delle citazioni sui documenti caricati" checked data-ue="finding and checking quotations in the uploaded documents"> <span lang="it">Citazioni dai documenti caricati</span><span lang="en">Quotations from uploaded documents</span></label>
+          <label><input type="checkbox" data-u="la discussione critica della scaletta e la ricerca di obiezioni all'argomentazione" data-ue="critical discussion of the outline and the search for objections to the argument"> <span lang="it">Obiezioni e scaletta</span><span lang="en">Objections and outline</span></label>
+          <label><input type="checkbox" data-u="la revisione linguistica e stilistica di testi da me scritti" checked data-ue="language and style revision of texts I wrote"> <span lang="it">Revisione linguistica</span><span lang="en">Language revision</span></label>
+          <label><input type="checkbox" data-u="una prima stesura di parti compilative (contesto storico, stato degli studi), poi da me verificata e riscritta" data-ue="a first draft of background sections (historical context, state of research), which I then checked and rewrote"> <span lang="it">Stesura di parti compilative</span><span lang="en">Drafting background sections</span></label>
+          <label><input type="checkbox" data-u="la formattazione di note e bibliografia secondo le norme editoriali del corso e la verifica delle voci bibliografiche" checked data-ue="formatting footnotes and bibliography according to the course's house style and checking the bibliography entries"> <span lang="it">Note e bibliografia</span><span lang="en">Footnotes and bibliography</span></label>
+          <label><input type="checkbox" data-u="l'analisi dei dati e il controllo dei calcoli" data-ue="analysing data and checking calculations"> <span lang="it">Analisi dei dati</span><span lang="en">Data analysis</span></label>
+          <label><input type="checkbox" data-u="la generazione delle immagini indicate nelle didascalie" data-ue="generating the images indicated in the captions"> <span lang="it">Immagini generate</span><span lang="en">Generated images</span></label>
+        </fieldset>
+      </div>
+      <div class="out"><span class="label"><span lang="it">Dichiarazione sull'uso di strumenti di intelligenza artificiale</span><span lang="en">Statement on the use of artificial intelligence tools</span></span><p id="dicht"></p><button class="key" id="dichb">Copia</button></div>
+    </div>
+    <p class="note" lang="it">Il testo è un punto di partenza; va adattato al modello richiesto dal tuo ateneo, se ne esiste uno, e concordato con il relatore.</p><p class="note" lang="en">The text is a starting point; adapt it to the template your university requires, if there is one, and agree it with your supervisor.</p>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Privacy</span><span lang="en">Privacy</span></span><h3 lang="it">Che cosa non caricare</h3><h3 lang="en">What not to upload</h3></div>
+    <div class="two">
+      <p lang="it">Ca' Foscari vieta di inserire negli strumenti esterni dati personali o informazioni sensibili o riservate, che i fornitori potrebbero riutilizzare, ed è una buona regola ovunque. Interviste, questionari, dati clinici, documenti d'archivio non pubblici, materiali che il relatore ti ha dato in via riservata non vanno caricati così come sono; si anonimizzano prima (nomi, luoghi, date riconoscibili), oppure si usano gli strumenti messi a disposizione dall'ateneo, se ce ne sono.</p><p lang="en">Ca' Foscari forbids entering personal data or sensitive or confidential information into external tools, since providers might reuse them, and it is a good rule everywhere. Interviews, questionnaires, clinical data, non-public archive documents, materials your supervisor gave you in confidence should not be uploaded as they are; anonymise them first (names, places, recognisable dates), or use the tools provided by your university, if there are any.</p>
+      <p lang="it">Poi c'è l'addestramento. Nei piani per privati di Claude e di ChatGPT le conversazioni possono essere usate per addestrare i modelli futuri, salvo che tu lo disattivi; in Claude si fa da Impostazioni, Privacy, spegnendo l'opzione per aiutare a migliorare Claude, in ChatGPT dai controlli dei dati, spegnendo «Migliora il modello per tutti». In Gemini la cronologia delle attività si gestisce dalle impostazioni dell'account Google. Controlla queste voci all'inizio della tesi, una volta sola.</p><p lang="en">Then there is training. On the personal plans of Claude and ChatGPT, conversations may be used to train future models unless you switch this off; in Claude you do it from Settings, Privacy, turning off the option to help improve Claude, in ChatGPT from Data controls, turning off “Improve the model for everyone”. In Gemini, activity history is managed from your Google account settings. Check these settings once, at the start of your thesis.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Quanto funzionano</span><span lang="en">How well they work</span></span><h3 lang="it">I rilevatori</h3><h3 lang="en">Detectors</h3></div>
+    <div class="two">
+      <div>
+        <p lang="it">I primi rilevatori di testo generato erano poco più che una lotteria, e avevano un difetto grave. Nel 2023 un gruppo di Stanford guidato da <button class="p" data-p="zou">James Zou</button> ha sottoposto a sette rilevatori i temi di studenti non madrelingua scritti per il TOEFL; più della metà è stata scambiata per testo generato, mentre i temi di studenti statunitensi venivano riconosciuti quasi sempre. Il motivo è che quei programmi misurano la prevedibilità della prosa, e chi scrive in una lingua che non padroneggia usa un lessico più ristretto e frasi più regolari.</p><p lang="en">The first detectors of generated text were little more than a lottery, and they had a serious flaw. In 2023 a Stanford group led by <button class="p" data-p="zou">James Zou</button> gave seven detectors essays written for the TOEFL by non-native students; more than half were mistaken for generated text, while essays by US students were almost always recognised as human. The reason is that those programs measure the predictability of prose, and people writing in a language they haven't mastered use a narrower vocabulary and more regular sentences.</p>
+        <p lang="it">Oggi il migliore è Pangram. In uno studio dell'Università di Chicago del 2025 è stato l'unico a ottenere tassi di errore quasi nulli sui passaggi medi e lunghi, e l'unico a restare sotto una soglia molto severa di falsi positivi senza perdere accuratezza; in una prova di Epoch AI del luglio 2026 non ha scambiato per generato nessuno dei 495 testi umani.</p><p lang="en">Today the best is Pangram. In a 2025 University of Chicago study it was the only one to achieve near-zero error rates on medium and long passages, and the only one to stay under a very strict false-positive threshold without losing accuracy; in a July 2026 test by Epoch AI it did not mistake any of 495 human texts for generated ones.</p>
+      </div>
+      <figure><img src="img/liang-toefl.jpg" alt="Grafici a barre: in alto sette rilevatori segnano come generati dal 48 al 76 per cento dei temi TOEFL e quasi nessuno dei temi di studenti americani; in basso, dopo aver arricchito o semplificato le parole, le percentuali si rovesciano" data-alt-en="Bar charts: at the top seven detectors flag 48 to 76 per cent of TOEFL essays as generated and almost none of the US students' essays; at the bottom, after the vocabulary is enriched or simplified, the percentages are reversed" loading="lazy"><figcaption><span lang="it">In alto, la quota di temi umani scambiati per generati da sette rilevatori; in rosso i temi TOEFL di studenti non madrelingua, in grigio quelli di studenti statunitensi di terza media. In basso, la stessa prova dopo aver arricchito il lessico dei primi e semplificato quello dei secondi. Liang et al., <em>Patterns</em>, 2023, figura 1.</span><span lang="en">Top, the share of human essays mistaken for generated text by seven detectors; in red the TOEFL essays of non-native students, in grey those of US eighth-graders. Bottom, the same test after enriching the vocabulary of the former and simplifying that of the latter. Liang et al., <em>Patterns</em>, 2023, figure 1.</span></figcaption></figure>
+    </div>
+    <div class="two" style="margin-top:1.2rem">
+      <p lang="it">Basta però intervenire sul testo. Nella stessa prova di Epoch AI, chiedendo al modello di imitare lo stile di un autore a partire da cinque esempi, Pangram si è lasciato sfuggire circa un testo generato su dieci. Un lavoro dell'Università di Notre Dame del 2026 ha fatto passare degli abstract generati attraverso un programma di «umanizzazione»; dopo il trattamento Pangram ne riconosceva meno del quattro per cento.</p><p lang="en">It is enough, though, to work on the text. In the same Epoch AI test, when the model was asked to imitate an author's style from five examples, Pangram missed about one generated text in ten. A 2026 University of Notre Dame study ran generated abstracts through a “humanising” program; after the treatment Pangram recognised fewer than four per cent of them.</p>
+      <p lang="it">Lo stesso studio misura l'altro lato. Abstract umani appena ritoccati con un'IA, il tipo di uso che una dichiarazione onesta descriverebbe, Pangram li segnalava come generati nell'ottanta per cento dei casi, GPTZero in circa la metà; persino gli abstract pubblicati negli ultimi anni senza alcuna modifica venivano segnalati da Pangram in circa un caso su sette. Gli autori concludono che oggi l'uso onesto e dichiarato rischia sanzioni più dell'elusione, e che il punteggio di un rilevatore non può mai bastare, da solo, come prova di una scorrettezza.</p><p lang="en">The same study measures the other side. Human abstracts lightly retouched with an AI, the kind of use an honest declaration would describe, were flagged as generated by Pangram in eighty per cent of cases and by GPTZero in about half; even abstracts published in recent years without any change were flagged by Pangram in about one case in seven. The authors conclude that today honest, declared use risks sanctions more than evasion does, and that a detector's score can never be enough, on its own, as proof of misconduct.</p>
+    </div>
+    <div class="leg" style="margin-top:1.2rem"><span><i class="a"></i>Pangram</span><span><i></i>GPTZero</span></div>
+    <svg class="det" id="det" viewBox="0 0 620 250" role="img" aria-label="Quota di testi segnalati come generati da Pangram e GPTZero in tre condizioni" data-aria-en="Share of texts flagged as generated by Pangram and GPTZero in three conditions"></svg>
+    <p class="note" lang="it">Quota di abstract scientifici (2023–2025) segnalati come generati. Dati da Karr, Khvatskii, Hua e Chawla, Università di Notre Dame, 2026; il programma di umanizzazione è Undetectable AI, versione 11. Gli abstract senza modifiche segnalati non sono necessariamente falsi positivi, perché qualcuno potrebbe aver usato un'IA senza dirlo.</p><p class="note" lang="en">Share of scientific abstracts (2023–2025) flagged as generated. Data from Karr, Khvatskii, Hua and Chawla, University of Notre Dame, 2026; the humanising program is Undetectable AI, version 11. Unmodified abstracts that were flagged are not necessarily false positives, because someone may have used an AI without saying so.</p>
+    <p class="aperta" lang="it">Se un rilevatore punisce chi ritocca e lascia passare chi camuffa, a chi conviene dichiarare?</p><p class="aperta" lang="en">If a detector punishes those who retouch and lets those who disguise go free, who gains by declaring?</p>
+  </div>
+</div></section>
+
+<section id="discussione"><div class="in">
+  <div class="head"><span class="label"><span lang="it">L'ultimo passo</span><span lang="en">The last step</span></span><h2 lang="it">La discussione</h2><h2 lang="en">The defence</h2></div>
+  <div class="two">
+    <p lang="it">La discussione è il momento in cui si vede se la tesi è tua; nessuno strumento può parlare al posto tuo davanti alla commissione. Può però allenarti. Carica nel progetto la tesi finita e chiedi al modello di fare il commissario severo, con le domande più difficili che si possono fare a quel lavoro, una alla volta, aspettando la tua risposta e commentandola.</p><p lang="en">The defence is the moment when it becomes clear whether the thesis is yours; no tool can speak for you in front of the committee. It can, however, train you. Upload the finished thesis to the project and ask the model to play the strict examiner, with the hardest questions that can be put to that work, one at a time, waiting for your answer and commenting on it.</p>
+    <p lang="it">Molti assistenti hanno una modalità vocale, che rende la prova più simile all'esame vero; parlare ad alta voce scopre le parti che hai scritto senza capirle davvero. Se il relatore usa le IA con sospetto, preparati anche a spiegare come le hai usate tu; una risposta precisa e tranquilla vale più di qualunque dichiarazione scritta.</p><p lang="en">Many assistants have a voice mode, which brings the rehearsal closer to the real exam; speaking aloud exposes the parts you wrote without really understanding them. If your supervisor regards AI with suspicion, be ready to explain how you used it; a precise, calm answer is worth more than any written declaration.</p>
+  </div>
+  <div class="copia" style="margin-top:1.2rem">
+    <small><span lang="it">Una richiesta per la prova</span><span lang="en">A prompt for the rehearsal</span></small>
+<pre id="disc"></pre>
+    <button class="key" id="discb">Copia</button>
+  </div>
+  <div class="two" style="margin-top:1.6rem">
+    <p class="lead" lang="it">La tesi è probabilmente il primo lavoro intellettuale della tua vita in cui sviluppi un pensiero e lo sostieni per molte pagine.</p><p class="lead" lang="en">Your thesis is probably the first intellectual work of your life in which you develop a thought and sustain it over many pages.</p>
+    <p lang="it">Le IA possono accelerare l'esplorazione bibliografica, correggerti le note, lo stile e anche i contenuti, e possono potenziare molto il tuo pensiero; possono anche pensare al posto tuo, ed è lì che conviene fermarsi. In questi anni la differenza fra una buona tesi e una mediocre dipenderà anche dall'abilità di chi scrive nel guidare le macchine, che amplificano tanto l'intelligenza quanto la stupidità, tanto l'apprendimento quanto la delega. Risparmia la fatica dove vale la pena, senza risparmiarti quella che serve per imparare.</p><p lang="en">AIs can speed up bibliographic exploration, correct your footnotes, your style and even your content, and they can greatly strengthen your thinking; they can also think in your place, and that is where it is wise to stop. In these years the difference between a good thesis and a mediocre one will depend partly on the writer's skill in guiding machines that amplify intelligence as much as stupidity, learning as much as delegation. Save effort where it is worth it, without sparing yourself the effort you need in order to learn.</p>
+  </div>
+
+  <div class="sub">
+    <div class="head"><span class="label"><span lang="it">Fonti e letture</span><span lang="en">Sources and reading</span></span><h3 lang="it">Per approfondire</h3><h3 lang="en">Further reading</h3></div>
+    <ul class="letture" lang="it">
+      <li><b>Francesco D'Isa</b>, «Come scrivere una tesi (bene) con l'IA», <em>The Bunker</em>, rubrica La rivoluzione algoritmica, giugno 2026; il testo da cui nasce questa pagina.</li>
+      <li><b>Umberto Eco</b>, <em>Come si fa una tesi di laurea</em>, Bompiani, 1977.</li>
+      <li><b>W. Liang, M. Yuksekgonul, Y. Mao, E. Wu, J. Zou</b>, «GPT detectors are biased against non-native English writers», <em>Patterns</em>, 2023.</li>
+      <li><b>B. Jabarian, A. Imas</b>, studio comparativo sui rilevatori commerciali, Università di Chicago, NBER Working Paper 34223, 2025.</li>
+      <li><b>Epoch AI</b>, prova di Pangram, GPTZero e Originality.ai su testi umani e generati, luglio 2026.</li>
+      <li><b>J. A. Karr, G. Khvatskii, T. Hua, N. V. Chawla</b>, «Why AI Detection Fails for Academic Integrity», Università di Notre Dame, arXiv 2608.11256, 2026.</li>
+      <li><b>Linee guida d'ateneo</b> sull'IA nelle tesi: Università Ca' Foscari Venezia, Università di Brescia (decreto rettorale 680 del 23 luglio 2026), Università di Bari, Università di Padova, Università di Milano.</li>
+    </ul><ul class="letture" lang="en"><li><b>Francesco D'Isa</b>, «Come scrivere una tesi (bene) con l'IA», <em>The Bunker</em>, column La rivoluzione algoritmica, June 2026; the text this page grew out of.</li>
+      <li><b>Umberto Eco</b>, <em>How to Write a Thesis</em>, trans. Caterina Mongiat Farina and Geoff Farina, MIT Press, 2015 (Italian original: <em>Come si fa una tesi di laurea</em>, Bompiani, 1977).</li>
+      <li><b>W. Liang, M. Yuksekgonul, Y. Mao, E. Wu, J. Zou</b>, “GPT detectors are biased against non-native English writers”, <em>Patterns</em>, 2023.</li>
+      <li><b>B. Jabarian, A. Imas</b>, comparative study of commercial detectors, University of Chicago, NBER Working Paper 34223, 2025.</li>
+      <li><b>Epoch AI</b>, test of Pangram, GPTZero and Originality.ai on human and generated texts, July 2026.</li>
+      <li><b>J. A. Karr, G. Khvatskii, T. Hua, N. V. Chawla</b>, “Why AI Detection Fails for Academic Integrity”, University of Notre Dame, arXiv 2608.11256, 2026.</li>
+      <li><b>University guidelines</b> on AI in theses: Ca' Foscari University of Venice, University of Brescia (rector's decree 680 of 23 July 2026), University of Bari, University of Padua, University of Milan.</li></ul>
+  </div>
+</div></section>
+
+</main>
+<footer class="note"><span lang="it">I nomi sottolineati aprono una scheda, le immagini si aprono a schermo intero.</span><span lang="en">Underlined names open a profile card; images open full screen.</span><a href="#perche"><span lang="it">Torna su ↑</span><span lang="en">Back to top ↑</span></a></footer>
+<script src="assets/site.js"></script>
+<script src="assets/zoom.js"></script>
+<script src="assets/schede.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const LG=()=>(window.SITE&&SITE.lang&&SITE.lang())||(document.body.classList.contains('en')?'en':'it');
+const T=o=>o[LG()]||o.it;
+const TX={copia:{it:'Copia',en:'Copy'},copiato:{it:'Copiato',en:'Copied'},caso:{it:'Caso',en:'Case'},
+ debole:{it:'Richiesta debole',en:'Weak request'},buona:{it:'Richiesta che funziona',en:'Request that works'},
+ titolo:{it:"Una tesi con (e senza) l'IA",en:'A thesis with (and without) AI'}};
+const RENDER=[];
+function copia(btn,src){btn.onclick=()=>{const t=typeof src=='function'?src():$(src).textContent;
+  const ok=()=>{btn.textContent=T(TX.copiato);setTimeout(()=>btn.textContent=T(TX.copia),1500)};
+  try{navigator.clipboard.writeText(t).then(ok,()=>fallback(t,ok))}catch(e){fallback(t,ok)}}}
+function fallback(t,ok){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
+RENDER.push(()=>{document.querySelectorAll('button.key[id$="b"]').forEach(b=>b.textContent=T(TX.copia));document.title=T(TX.titolo);
+ document.querySelectorAll('[data-aria-en]').forEach(e=>{if(!e.dataset.ariaIt)e.dataset.ariaIt=e.getAttribute('aria-label');e.setAttribute('aria-label',LG()=='en'?e.dataset.ariaEn:e.dataset.ariaIt)});
+ document.querySelectorAll('[data-alt-en]').forEach(e=>{if(!e.dataset.altIt)e.dataset.altIt=e.alt;e.alt=LG()=='en'?e.dataset.altEn:e.dataset.altIt});document.querySelectorAll('[data-src-en]').forEach(e=>{e.src=LG()=='en'?e.dataset.srcEn:e.dataset.srcIt})});
+
+/* ---------- testi fissi da copiare ---------- */
+const PRE={
+ disc:{it:`Fai la parte di un membro della commissione di laurea, competente e severo ma corretto. La mia tesi l'hai letta; è nei file del progetto.
+Fammi una domanda alla volta, cominciando dalle più difficili: i punti deboli dell'argomentazione, le fonti discutibili, le alternative che non ho considerato, le scelte di metodo.
+Aspetta la mia risposta, giudicala con franchezza e dimmi che cosa avrei dovuto dire meglio. Dopo dieci domande riassumi i miei punti di forza e quelli che devo ancora preparare.`,
+  en:`You are a member of my degree examination committee, competent and strict but fair. You have read my thesis (it is in the project files).
+Ask me one question at a time, starting with the hardest: weak points in the argument, questionable sources, alternatives I haven't considered, choices of method.
+Wait for my answer, assess it frankly and tell me what I should have said better. After ten questions, sum up my strengths and the points I still need to prepare.`},
+ bibp:{it:`Controlla voce per voce autore, titolo, editore, luogo e anno di questa bibliografia, cercando ogni voce in rete e nei cataloghi (OPAC SBN, Google Libri, il sito dell'editore). Per ciascuna dimmi se esiste così come l'ho scritta, se c'è un dato sbagliato e quale, oppure se non la trovi da nessuna parte. Non correggere in silenzio; fammi un elenco.`,
+  en:`Check author, title, publisher, place and year of this bibliography, entry by entry. Look up each entry online and in library catalogues (OPAC SBN, Google Books, the publisher's website). For each one tell me whether it exists exactly as written, whether a detail is wrong and which, or whether you can't find it anywhere. Don't correct silently: list.`},
+ comp:{it:`Non cercare di compiacermi. Non aprire le risposte con complimenti e non definire buona una mia idea se non sai spiegare perché lo è.
+Quando ti sottopongo un testo, un'idea o una scaletta, dimmi prima che cosa non regge, cioè l'obiezione più forte che si può fare e il passaggio più debole; se qualcuno ha già detto la stessa cosa, dimmi chi e dove. Solo dopo, se c'è, dimmi che cosa funziona.
+Se non sei d'accordo con me, dillo e argomenta. Non cambiare posizione solo perché insisto; cambiala se ti do una ragione nuova.
+Se una mia domanda suggerisce già la risposta che spero di sentire, fammelo notare.
+Quando non sei sicuro di qualcosa, dimmi quanto e su che cosa.`,
+  en:`Don't try to please me. Don't open your answers with compliments, and don't call an idea of mine good unless you can explain why it is.
+When I give you a text, an idea or an outline, tell me first what doesn't hold up, meaning the strongest objection that can be made and the weakest passage; if someone has already said the same thing, tell me who and where. Only then, if there is anything, tell me what works.
+If you disagree with me, say so and argue it. Don't change your position just because I insist; change it if I give you a new reason.
+If a question of mine already suggests the answer I hope to hear, point it out.
+When you're unsure about something, tell me how unsure and about what.`}};
+RENDER.push(()=>{for(const k in PRE)$('#'+k).textContent=T(PRE[k])});
+copia($('#discb'),'#disc');copia($('#bibb'),'#bibp');copia($('#compb'),'#comp');
+
+/* ---------- istruzioni del progetto ---------- */
+const IS=[
+ {it:{k:'Istruzioni del progetto',s:'Da incollare nelle istruzioni del progetto',t:`Questo progetto serve alla mia tesi di laurea in [disciplina], titolo provvisorio «[titolo]», relatore [nome]. La domanda da cui parto è questa: [una frase].
+Fammi da revisore accademico, onesto e rigoroso. Non lodare il mio lavoro per abitudine; segnalami i punti deboli, le lacune, i passaggi poco chiari e le obiezioni che potrebbe farmi la commissione.
+Le citazioni testuali prendile solo dai file caricati nel progetto, indicando pagina e contesto. Se una fonte non è fra i file, dimmelo e non inventarla.
+Per note e bibliografia segui il file «Norme_editoriali_corso».
+Non riscrivere i miei testi se non te lo chiedo; quando te lo chiedo, conserva il mio registro e spiegami che cosa hai cambiato e perché.
+Se una cosa non la sai, dimmelo.`},
+  en:{k:'Project instructions',s:'To paste into the project instructions',t:`This project concerns my degree thesis in [discipline], provisionally titled “[title]”, supervised by [name]. The research question is: [one sentence].
+Act as an honest and rigorous academic reviewer. Don't praise my work out of habit; point out weaknesses, gaps, unclear passages and objections an examiner might raise.
+When you quote a source verbatim, use only the files uploaded to this project and give page and context. If a source is not among the files, say so and don't invent.
+Format footnotes and bibliography according to the file “Norme_editoriali_corso”.
+Don't rewrite my texts unless I ask; when you do, keep my register and explain what you changed and why.
+If you don't know something, say so.`}},
+ {it:{k:'Chat di lettura',s:'Da scrivere all\'inizio di una chat sulle fonti',t:`In questa chat lavoriamo sulle fonti del capitolo [numero].
+Rispondi basandoti soltanto sui PDF del progetto, e per ogni affermazione indica file e pagina; se nei file non c'è, scrivi «non trovato».
+Quando ti chiedo un riassunto, dividilo per capitoli e segnalami le pagine in cui si parla di [il mio tema], così capisco che cosa devo leggere per intero.`},
+  en:{k:'Reading chat',s:'To write at the start of a chat on sources',t:`In this chat we work on the sources for chapter [number].
+Answer only on the basis of the project PDFs. For every statement give the file and the page; if it isn't in the files, write “not found”.
+When I ask for a summary, divide it by chapter and flag the pages that discuss [my topic], so I know what to read in full.`}},
+ {it:{k:'Chat di revisione',s:'Da scrivere all\'inizio di una chat di revisione',t:`In questa chat occupati solo dello stile del capitolo che ti incollo, lasciando stare i contenuti.
+Segnalami le frasi troppo lunghe o contorte, le ripetizioni, i termini usati in modo impreciso e i salti logici fra un paragrafo e l'altro.
+Per ogni problema riporta la frase, spiega in una riga che cosa non va e proponi una sola alternativa. Non riscrivere il capitolo da capo.`},
+  en:{k:'Revision chat',s:'To write at the start of a revision chat',t:`In this chat revise only the style of the chapter I paste, leaving the content alone.
+Flag sentences that are too long or convoluted, repetitions, terms used imprecisely, logical jumps between paragraphs.
+For each problem quote the sentence, explain the flaw in one line and propose a single alternative. Don't rewrite the whole chapter.`}}];
+let ic=0;
+function idd(){const x=T(IS[ic]);
+ $('#ik').innerHTML=IS.map((y,i)=>`<button class="key" aria-pressed="${i==ic}" data-i="${i}">${T(y).k}</button>`).join('');
+ $('#ik').querySelectorAll('button').forEach(b=>b.onclick=()=>{ic=+b.dataset.i;idd()});
+ $('#iks').textContent=x.s;$('#sys').textContent=x.t}
+RENDER.push(idd);copia($('#sysb'),'#sys');
+
+/* ---------- serve una fonte? ---------- */
+const CASI=[
+ {it:{c:'Riporti alla lettera una frase di un autore.',r:'Sì',p:'Tra virgolette, con la pagina esatta.'},
+  en:{c:'You quote an author\'s sentence word for word.',r:'Yes',p:'In quotation marks, with the exact page.'}},
+ {it:{c:'Riassumi con parole tue l\'argomento di un autore.',r:'Sì',p:'La parafrasi senza fonte è plagio anche se le parole sono tue; l\'idea non lo è.'},
+  en:{c:'You summarise an author\'s argument in your own words.',r:'Yes',p:'A paraphrase without a source is plagiarism even if the words are yours; the idea isn\'t.'}},
+ {it:{c:'Usi un dato, una percentuale, una data poco nota.',r:'Sì',p:'Possibilmente la fonte originale del dato, e non il giornale che l\'ha ripreso.'},
+  en:{c:'You use a figure, a percentage, a little-known date.',r:'Yes',p:'Ideally the original source of the figure, and not the newspaper that reported it.'}},
+ {it:{c:'Scrivi che la Seconda guerra mondiale è finita nel 1945.',r:'No',p:'È conoscenza comune; nessuno ha bisogno di verificarla.'},
+  en:{c:'You write that the Second World War ended in 1945.',r:'No',p:'It is common knowledge; nobody needs to check it.'}},
+ {it:{c:'Ti è venuta un\'idea leggendo un libro, e l\'hai sviluppata a modo tuo.',r:'Sì',p:'Si riconosce lo spunto, per esempio con «sulla scorta di» e la nota; lo sviluppo resta tuo.'},
+  en:{c:'An idea came to you while reading a book, and you developed it in your own way.',r:'Yes',p:'You acknowledge the cue, for instance with “building on” and a footnote; the development remains yours.'}},
+ {it:{c:'Un fatto noto agli specialisti della tua disciplina, ignoto al pubblico.',r:'Dipende',p:'Se si trova in qualunque manuale del settore, di solito no; se è discusso o recente, sì. Chiedi al relatore.'},
+  en:{c:'A fact known to specialists in your discipline, unknown to the public.',r:'It depends',p:'If it is in any textbook of the field, usually not; if it is disputed or recent, yes. Ask your supervisor.'}},
+ {it:{c:'Una conclusione che trai tu, confrontando più fonti.',r:'No',p:'La conclusione è tua; vanno citate le fonti da cui partono le premesse.'},
+  en:{c:'A conclusion you draw yourself, by comparing several sources.',r:'No',p:'The conclusion is yours; cite the sources the premises come from.'}},
+ {it:{c:'Un\'informazione che ti ha dato un chatbot.',r:'Sì, un\'altra',p:'L\'IA non è una fonte. Risali al testo da cui viene l\'informazione e cita quello; se non lo trovi, non usarla.'},
+  en:{c:'Information a chatbot gave you.',r:'Yes, another one',p:'AI is not a source. Trace the text the information comes from and cite that; if you can\'t find it, don\'t use it.'}}];
+function cd(){const open=[...document.querySelectorAll('#casi button')].map(b=>b.getAttribute('aria-expanded'));
+ $('#casi').innerHTML=CASI.map((y,i)=>{const x=T(y);return `<button aria-expanded="${open[i]||'false'}" data-i="${i}"><small>${T(TX.caso)} ${i+1}</small>${x.c}<span class="r"><b>${x.r}</b>${x.p}</span></button>`}).join('');
+ $('#casi').querySelectorAll('button').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')=='true'?'false':'true'))}
+RENDER.push(cd);
+
+/* ---------- anatomia di una nota ---------- */
+const NT=[
+ {it:{k:'Nota a piè di pagina',f:'Eco consigliava di restringere l\'argomento il più possibile.<sup>1</sup>',
+  seg:[['1','',1],['Autore','U. Eco,'],['Titolo, in corsivo','<em>Come si fa una tesi di laurea</em>,'],['Editore','Bompiani,'],['Luogo e anno','Milano 1977,'],['Pagina','p. 18.']],
+  dopo:[['2','Eco, <em>Come si fa una tesi di laurea</em>, cit., p. 25.  · la stessa opera, già citata per intero'],['3','Ivi, p. 27.  · la stessa opera della nota precedente, altra pagina'],['4','Ibidem.  · stessa opera e stessa pagina']]},
+  en:{k:'Footnote',f:'Eco advised narrowing the topic as far as possible.<sup>1</sup>',
+  seg:[['1','',1],['Author','U. Eco,'],['Title, in italics','<em>How to Write a Thesis</em>,'],['Translators','trans. C. Mongiat Farina and G. Farina,'],['Publisher','MIT Press,'],['Place and year','Cambridge, MA 2015,'],['Page','p. 18.']],
+  dopo:[['2','Eco, <em>How to Write a Thesis</em>, p. 25.  · short form, for a work already cited in full'],['3','Ibid., p. 27.  · the same work as the previous note, another page'],['4','Ibid.  · same work and same page']]}},
+ {it:{k:'Autore-data',f:'Eco consigliava di restringere l\'argomento il più possibile (Eco 1977, p. 18).',
+  seg:[['In bibliografia','',1],['Autore','Eco, U.'],['Anno','(1977),'],['Titolo, in corsivo','<em>Come si fa una tesi di laurea</em>,'],['Luogo','Milano,'],['Editore','Bompiani.']],
+  dopo:[['·','Nel testo basta il rimando tra parentesi; i dati completi stanno solo in bibliografia.'],['·','Due opere dello stesso autore e dello stesso anno si distinguono con 1977a e 1977b.']]},
+  en:{k:'Author-date',f:'Eco advised narrowing the topic as far as possible (Eco 2015, p. 18).',
+  seg:[['In the bibliography','',1],['Author','Eco, U.'],['Year','(2015),'],['Title, in italics','<em>How to Write a Thesis</em>,'],['Translators','trans. C. Mongiat Farina and G. Farina,'],['Place','Cambridge, MA,'],['Publisher','MIT Press.']],
+  dopo:[['·','In the text the bracketed reference is enough; full details go only in the bibliography.'],['·','Two works by the same author from the same year are distinguished as 2015a and 2015b.']]}}];
+let nc=0;
+function nd(){const n=T(NT[nc]);
+ $('#nk').innerHTML=NT.map((x,i)=>`<button class="key" aria-pressed="${i==nc}" data-i="${i}">${T(x).k}</button>`).join('');
+ $('#nk').querySelectorAll('button').forEach(b=>b.onclick=()=>{nc=+b.dataset.i;nd()});
+ $('#nota').innerHTML=`<div class="frase">${n.f}</div><div class="rif">${n.seg.map(s=>s[2]?`<span class="seg x"><small>${s[0]}</small><span>${s[1]||'&nbsp;'}</span></span>`:`<span class="seg"><small>${s[0]}</small><span>${s[1]}</span></span>`).join('')}</div><div class="dopo">${n.dopo.map(d=>`<span data-n="${d[0]}">${d[1]}</span>`).join('')}</div>`}
+RENDER.push(nd);
+
+/* ---------- interrogare un paper ---------- */
+const PR=[
+ {it:{k:'Un metodo che non conosco',bad:'Spiegami la regressione logistica.',badr:'Arriva una spiegazione da manuale, giusta e generica, che non ti dice perché quegli autori l\'hanno usata né come leggere la loro tabella.',
+  good:'Nel PDF caricato, a pagina 7, gli autori usano una regressione logistica (tabella 3). Spiegami che cosa misura, come si leggono i coefficienti della tabella e quali conclusioni gli autori possono trarne e quali no. Poi fammi una domanda per controllare che ho capito.',goodr:'La spiegazione è ancorata a quel testo e a quella tabella; la domanda finale ti obbliga a verificare di aver capito.'},
+  en:{k:'A method I don\'t know',bad:'Explain logistic regression to me.',badr:'You get a textbook explanation, correct and generic, which tells you neither why those authors used it nor how to read their table.',
+  good:'In the uploaded PDF, on page 7, the authors use a logistic regression (table 3). Explain what it measures, how to read the coefficients in the table and which conclusions the authors can and cannot draw from it. Then ask me a question to check that I have understood.',goodr:'The explanation is anchored to that text and that table; the final question forces you to check that you have understood.'}},
+ {it:{k:'Un passo oscuro',bad:'Che cosa vuol dire Heidegger con «essere-nel-mondo»?',badr:'Una parafrasi plausibile, magari mescolata con letture di seconda mano, senza alcun aggancio al testo che stai studiando.',
+  good:'Nel capitolo caricato c\'è il passo che incollo qui sotto. Spiegamelo frase per frase, indica a quali passi precedenti dello stesso libro si collega e segnala dove gli interpreti principali divergono. Distingui ciò che dice il testo da ciò che è interpretazione.',goodr:'Il testo resta al centro, e la distinzione fra testo e interpretazione è proprio quello che una tesi deve saper fare.'},
+  en:{k:'An obscure passage',bad:'What does Heidegger mean by “being-in-the-world”?',badr:'A plausible paraphrase, perhaps mixed with second-hand readings, with nothing tying it to the text you are studying.',
+  good:'The uploaded chapter contains the passage I paste below. Explain it sentence by sentence, show which earlier passages of the same book it connects to and point out where the main interpreters diverge. Distinguish what the text says from what is interpretation.',goodr:'The text stays at the centre, and telling text from interpretation is exactly what a thesis must be able to do.'}},
+ {it:{k:'Abstract e risultati',bad:'Riassumimi questo articolo.',badr:'Ottieni l\'abstract riscritto, con le stesse enfasi dell\'abstract.',
+  good:'Confronta l\'abstract di questo articolo con i risultati e la sezione sui limiti. Ci sono affermazioni dell\'abstract che i dati non sostengono del tutto? Quanto è grande il campione, quali sono le variabili non controllate, che cosa gli autori ammettono solo nella discussione?',goodr:'È una lettura critica guidata; impari a riconoscere lo spin e a citare lo studio per quello che dimostra davvero.'},
+  en:{k:'Abstract and results',bad:'Summarise this article for me.',badr:'You get the abstract rewritten, with the same emphases as the abstract.',
+  good:'Compare this article\'s abstract with the results and the section on limitations. Are there claims in the abstract that the data don\'t fully support? How large is the sample, which variables are uncontrolled, what do the authors admit only in the discussion?',goodr:'It is a guided critical reading; you learn to recognise spin and to cite the study for what it actually shows.'}},
+ {it:{k:'Fonte in un\'altra lingua',bad:'Traducimi questo articolo.',badr:'Una traduzione che legge al posto tuo, utile, ma che rischia di diventare l\'unica cosa che hai letto.',
+  good:'Leggo il tedesco a fatica. Per ogni paragrafo del PDF dammi una sintesi in italiano di due righe e i termini tecnici con la traduzione; poi traduci per intero solo i paragrafi che ti indicherò e che citerò in tesi, segnalando le scelte di traduzione discutibili.',goodr:'La sintesi ti orienta, la traduzione integrale arriva solo dove serve, e le scelte discutibili restano visibili.'},
+  en:{k:'A source in another language',bad:'Translate this article for me.',badr:'A translation that reads in your place; useful, but likely to become the only thing you have read.',
+  good:'I read German with difficulty. For each paragraph of the PDF give me a two-line summary in English and the technical terms with their translation; then translate in full only the paragraphs I will point out and quote in my thesis, flagging debatable translation choices.',goodr:'The summary orients you, the full translation arrives only where it is needed, and the debatable choices stay visible.'}}];
+let pc=0;
+function pd(){const p=T(PR[pc]);
+ $('#prk').innerHTML=PR.map((x,i)=>`<button class="key" aria-pressed="${i==pc}" data-i="${i}">${T(x).k}</button>`).join('');
+ $('#prk').querySelectorAll('button').forEach(b=>b.onclick=()=>{pc=+b.dataset.i;pd()});
+ $('#pr').innerHTML=`<div class="pp"><small>${T(TX.debole)}</small><code>${p.bad}</code><p>${p.badr}</p></div><div class="pp good"><small>${T(TX.buona)}</small><code>${p.good}</code><p>${p.goodr}</p></div>`}
+RENDER.push(pd);
+
+/* ---------- catena di verifica ---------- */
+const FL=[
+ {it:{k:'Tappa 1',t:'Prima risposta',p:'Il modello produce una bozza: un riassunto, una scaletta, una nota formattata. Considerala un tentativo.',c:'Prima di rispondere, dimmi quali parti della tua risposta sono più incerte e perché.'},
+  en:{k:'Stage 1',t:'First answer',p:'The model produces a draft: a summary, an outline, a formatted footnote. Treat it as an attempt.',c:'Before answering, tell me which parts of your answer are most uncertain and why.'}},
+ {it:{k:'Tappa 2',t:'Rigenera e confronta',p:'Rigenera la risposta, o fai la stessa domanda in una chat nuova. Dove le due versioni divergono, lì c\'è qualcosa da controllare.',c:'Ecco due risposte alla stessa domanda. Elenca i punti in cui differiscono e dimmi quale delle due è più fondata, e perché.'},
+  en:{k:'Stage 2',t:'Regenerate and compare',p:'Regenerate the answer, or ask the same question in a new chat. Where the two versions diverge, there is something to check.',c:'Here are two answers to the same question. List the points where they differ and tell me which of the two is better grounded, and why.'}},
+ {it:{k:'Tappa 3',t:'Un\'altra IA controlla',p:'Passa il risultato a un modello di un\'altra azienda, con la consegna esplicita di cercare errori. Modelli diversi sbagliano in modi diversi.',c:'Questo testo è stato prodotto da un\'altra IA. Fai il revisore severo: trova errori fattuali, citazioni sospette, dati non verificabili e salti logici. Non riscrivere, elenca.'},
+  en:{k:'Stage 3',t:'Another AI checks',p:'Pass the result to a model from another company, with the explicit task of looking for errors. Different models make different mistakes.',c:'This text was produced by another AI. Act as a strict reviewer: find factual errors, suspicious quotations, unverifiable data and logical leaps. Don\'t rewrite, list.'}},
+ {it:{k:'Tappa 4',t:'Controllo sulle fonti',p:'Ogni citazione e ogni dato si confrontano con il PDF, nel progetto o in Gemini Notebook, aprendo il passo indicato.',c:'Per ciascuna di queste citazioni, trova il passo esatto nelle fonti caricate, con pagina. Segnala quelle che non trovi o che nel testo dicono altro.'},
+  en:{k:'Stage 4',t:'Check against the sources',p:'Every quotation and every figure is compared with the PDF, in the project or in Gemini Notebook, by opening the passage indicated.',c:'For each of these quotations, find the exact passage in the uploaded sources, with the page. Flag those you can\'t find or that say something else in the text.'}},
+ {it:{k:'Tappa 5',t:'Decidi tu',p:'Le segnalazioni sono suggerimenti. Accetti quelle che capisci e condividi, scarti le altre; quando le correzioni diventano marginali, smetti.',c:''},
+  en:{k:'Stage 5',t:'You decide',p:'The reports are suggestions. You accept those you understand and agree with and discard the others; when the corrections become marginal, stop.',c:''}}];
+let fc=0;
+function fd(){
+ $('#flow').innerHTML=FL.map((y,i)=>{const f=T(y);return `${i?'<span class="ar">→</span>':''}<button class="st" aria-pressed="${i==fc}" data-i="${i}"><small>${f.k}</small>${f.t}</button>`}).join('');
+ $('#flow').querySelectorAll('button').forEach(b=>b.onclick=()=>{fc=+b.dataset.i;fd()});
+ const f=T(FL[fc]);$('#flowtxt').innerHTML=`${f.p}${f.c?`<code>${f.c}</code>`:''}`}
+RENDER.push(fd);
+
+/* ---------- rilevatori ---------- */
+(function(){
+ const D=[{it:['Abstract senza modifiche','scritti da persone, pubblicati 2023–2025'],en:['Unmodified abstracts','written by people, published 2023–2025'],a:14.9,b:8.9},
+  {it:['Ritocco leggero con un\'IA','l\'uso che una dichiarazione descriverebbe'],en:['Light retouching with an AI','the use a declaration would describe'],a:80.1,b:48.5},
+  {it:['Generati e poi «umanizzati»','testo della macchina, camuffato'],en:['Generated, then “humanised”','machine text, disguised'],a:3.4,b:3.9}];
+ const x0=310,x1=585,X=v=>x0+v/100*(x1-x0),s=$('#det');let h='';
+ const num=(v,l)=>(l=='it'?String(v).replace('.',','):String(v))+'%';
+ [0,25,50,75,100].forEach(t=>h+=`<line x1="${X(t)}" x2="${X(t)}" y1="10" y2="220"/><text x="${X(t)}" y="238" style="text-anchor:middle">${t}%</text>`);
+ D.forEach((d,i)=>{const y=22+i*68;
+  ['it','en'].forEach(l=>h+=`<text class="lab" lang="${l}" x="0" y="${y+12}">${d[l][0]}</text><text class="sub" lang="${l}" x="0" y="${y+30}">${d[l][1]}</text>`);
+  h+=`<rect class="a" x="${x0}" y="${y}" height="16" width="${X(d.a)-x0}" data-w="${X(d.a)-x0}"/>`;
+  h+=`<rect class="b" x="${x0}" y="${y+22}" height="16" width="${X(d.b)-x0}" data-w="${X(d.b)-x0}"/>`;
+  ['it','en'].forEach(l=>h+=`<text class="v" lang="${l}" x="${X(d.a)+6}" y="${y+12}">${num(d.a,l)}</text><text class="v" lang="${l}" x="${X(d.b)+6}" y="${y+34}">${num(d.b,l)}</text>`)});
+ s.innerHTML=h;
+ const rs=[...s.querySelectorAll('rect')];
+ if(!SITE.still&&'IntersectionObserver' in window){rs.forEach(r=>r.setAttribute('width',0));
+  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();const t0=performance.now();
+   (function f(t){const k=Math.min(1,(t-t0)/900),q=1-Math.pow(1-k,3);rs.forEach(r=>r.setAttribute('width',r.dataset.w*q));if(k<1)requestAnimationFrame(f)})(t0)}},{threshold:.3}).observe(s)}
+})();
+
+/* ---------- dichiarazione ---------- */
+function lista(a,e){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+e+a[a.length-1]}
+function lista2(a){return a.length<2?a.join(''):a.slice(0,-1).join('; ')+'; '+a[a.length-1]}
+function dd(){const en=LG()=='en',T2=[...document.querySelectorAll('#dichf [data-t]:checked')].map(i=>i.dataset.t),U=[...document.querySelectorAll('#dichf [data-u]:checked')].map(i=>en?i.dataset.ue:i.dataset.u);
+ let t;
+ if(!T2.length||!U.length)t=en?'No generative artificial intelligence tools were used in preparing this thesis.':'Nella preparazione di questa tesi non sono stati usati strumenti di intelligenza artificiale generativa.';
+ else if(en)t=`In preparing this thesis I used the generative artificial intelligence ${T2.length>1?'tools':'tool'} ${lista(T2,' and ')} for ${lista2(U)}. The ideas, the structure of the argument and the argumentative parts of the text are my own; every piece of content suggested by the tools was checked by me against the sources, and quotations were checked against the original texts. No personal or confidential data were uploaded. I take full responsibility for the content of the thesis.`;
+ else t=`Nella preparazione di questa tesi ho usato ${T2.length>1?'gli strumenti di intelligenza artificiale generativa':'lo strumento di intelligenza artificiale generativa'} ${lista(T2,' e ')} per ${lista2(U)}. Le idee, la struttura dell'argomentazione e le parti argomentative del testo sono mie; ogni contenuto proposto dagli strumenti è stato da me verificato sulle fonti, e le citazioni sono state controllate sui testi originali. Non sono stati caricati dati personali o riservati. Mi assumo la piena responsabilità del contenuto della tesi.`;
+ $('#dicht').textContent=t}
+document.querySelectorAll('#dichf input').forEach(i=>i.onchange=dd);RENDER.push(dd);copia($('#dichb'),()=>$('#dicht').textContent);
+
+const all=()=>RENDER.forEach(f=>f());
+all();document.addEventListener('langchange',all);
+})();
+</script>
+<script src="assets/crediti.js"></script>
+</body></html>
