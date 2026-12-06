@@ -4,7 +4,7 @@
 
 **Un manuale pratico, ordinato per fasi di lavoro, su come scrivere una tesi di laurea usando (o evitando) i modelli linguistici.**
 
-[Apri il sito](https://claude.ai/artifact/1BM8hkvGG4RkZMEucZ4Yan) · [Francesco D'Isa](https://francescodisa.netlify.app/) · [Instagram @disa_fran](https://www.instagram.com/disa_fran/)
+[Apri il sito](https://francescodisa.github.io/tesi-con-e-senza-ia/) · [Francesco D'Isa](https://francescodisa.netlify.app/) · [Instagram @disa_fran](https://www.instagram.com/disa_fran/)
 
 <img src="docs/anteprima.png" alt="Anteprima della pagina iniziale del sito «Una tesi con (e senza) l'IA»" width="860">
 
@@ -40,7 +40,7 @@ Il sito è fatto di un solo file `index.html` con le sue risorse nelle cartelle 
 tesi-con-e-senza-ia/
 ├── index.html
 ├── assets/    stili, font incorporati e script
-├── img/       le cinque immagini usate nel testo
+├── img/       immagini del testo, anteprima per i social e icone
 └── docs/      le anteprime di questa pagina
 ```
 
